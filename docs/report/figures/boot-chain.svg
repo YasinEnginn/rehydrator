@@ -1,57 +1,118 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="920" height="620" viewBox="0 0 920 620">
-  <rect width="920" height="620" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820">
+  <rect width="1200" height="820" fill="#ffffff"/>
   <style>
-    .title { font: 700 24px Arial, sans-serif; fill: #1f2937; }
+    .title { font: 700 24px Arial, sans-serif; fill: #111827; }
+    .subtitle { font: 14px Arial, sans-serif; fill: #4b5563; }
     .box { fill: #eef2ff; stroke: #4f46e5; stroke-width: 2; }
-    .decision { fill: #fef3c7; stroke: #d97706; stroke-width: 2; }
+    .search { fill: #ecfeff; stroke: #0891b2; stroke-width: 2; }
+    .decision { fill: #fff7ed; stroke: #ea580c; stroke-width: 2; }
     .ok { fill: #dcfce7; stroke: #16a34a; stroke-width: 2; }
-    .fallback { fill: #fee2e2; stroke: #dc2626; stroke-width: 2; }
+    .fallback { fill: #fef2f2; stroke: #dc2626; stroke-width: 2; }
+    .panel { fill: #f8fafc; stroke: #64748b; stroke-width: 2; }
+    .panelRow { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.2; }
     .text { font: 15px Arial, sans-serif; fill: #111827; }
-    .small { font: 13px Arial, sans-serif; fill: #374151; }
-    .arrow { stroke: #6b7280; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+    .small { font: 12px Arial, sans-serif; fill: #475569; }
+    .code { font: 12px Consolas, monospace; fill: #334155; }
+    .arrow { stroke: #475569; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+    .dash { stroke: #64748b; stroke-width: 2; fill: none; stroke-dasharray: 6 5; marker-end: url(#arrow); }
   </style>
-  <text x="460" y="36" text-anchor="middle" class="title">CC1352R Boot Karar Akışı</text>
 
-  <rect x="340" y="70" width="240" height="52" rx="8" class="box"/>
-  <text x="460" y="102" text-anchor="middle" class="text">Reset</text>
+  <text x="600" y="34" text-anchor="middle" class="title">BIM On-Chip Boot Karar Akışı</text>
+  <text x="600" y="56" text-anchor="middle" class="subtitle">bim_onchip_main.c içindeki main() ve Bim_findImage() akışına göre</text>
 
-  <rect x="340" y="150" width="240" height="58" rx="8" class="box"/>
-  <text x="460" y="174" text-anchor="middle" class="text">ROM boot kodu</text>
-  <text x="460" y="194" text-anchor="middle" class="small">Donanım başlangıcı</text>
+  <rect x="70" y="88" width="190" height="50" rx="8" class="box"/>
+  <text x="165" y="118" text-anchor="middle" class="text">Reset</text>
 
-  <rect x="340" y="236" width="240" height="58" rx="8" class="box"/>
-  <text x="460" y="260" text-anchor="middle" class="text">BIM / Bootloader</text>
-  <text x="460" y="280" text-anchor="middle" class="small">İmaj seçimini yapar</text>
+  <rect x="70" y="156" width="190" height="58" rx="8" class="box"/>
+  <text x="165" y="179" text-anchor="middle" class="text">ROM boot kodu</text>
+  <text x="165" y="198" text-anchor="middle" class="small">donanım başlangıcı</text>
 
-  <polygon points="460,330 610,395 460,460 310,395" class="decision"/>
-  <text x="460" y="386" text-anchor="middle" class="text">Page 0 user image</text>
-  <text x="460" y="406" text-anchor="middle" class="text">geçerli mi?</text>
+  <rect x="70" y="232" width="190" height="64" rx="8" class="box"/>
+  <text x="165" y="256" text-anchor="middle" class="text">BIM çalışır</text>
+  <text x="165" y="276" text-anchor="middle" class="code">ResetISR -> main()</text>
 
-  <rect x="635" y="366" width="220" height="58" rx="8" class="ok"/>
-  <text x="745" y="390" text-anchor="middle" class="text">new-firmware seçilir</text>
-  <text x="745" y="410" text-anchor="middle" class="small">User/update image</text>
+  <rect x="70" y="326" width="265" height="70" rx="8" class="search"/>
+  <text x="202" y="350" text-anchor="middle" class="text">1. User imaj ara</text>
+  <text x="202" y="370" text-anchor="middle" class="code">imgType = APPSTACKLIB</text>
+  <text x="202" y="389" text-anchor="middle" class="code">flashPgNum = START_PAGE</text>
 
-  <rect x="65" y="366" width="220" height="58" rx="8" class="fallback"/>
-  <text x="175" y="390" text-anchor="middle" class="text">old-firmware seçilir</text>
-  <text x="175" y="410" text-anchor="middle" class="small">Persistent fallback</text>
+  <polygon points="202,430 330,492 202,554 74,492" class="decision"/>
+  <text x="202" y="484" text-anchor="middle" class="text">Bim_findImage</text>
+  <text x="202" y="504" text-anchor="middle" class="text">geçerli user</text>
+  <text x="202" y="524" text-anchor="middle" class="text">buldu mu?</text>
 
-  <rect x="340" y="500" width="240" height="62" rx="8" class="box"/>
-  <text x="460" y="525" text-anchor="middle" class="text">Seçilen imaj başlatılır</text>
-  <text x="460" y="545" text-anchor="middle" class="small">Reset vector üzerinden</text>
+  <rect x="430" y="454" width="230" height="76" rx="8" class="ok"/>
+  <text x="545" y="479" text-anchor="middle" class="text">new-firmware</text>
+  <text x="545" y="499" text-anchor="middle" class="small">prgEntry = 0x00000100</text>
+  <text x="545" y="518" text-anchor="middle" class="small">vektör tablosuna atla</text>
 
-  <path class="arrow" d="M460 122 V150"/>
-  <path class="arrow" d="M460 208 V236"/>
-  <path class="arrow" d="M460 294 V330"/>
-  <path class="arrow" d="M610 395 H635"/>
-  <path class="arrow" d="M310 395 H285"/>
-  <path class="arrow" d="M745 424 V531 H580"/>
-  <path class="arrow" d="M175 424 V531 H340"/>
-  <text x="624" y="386" class="small">Evet</text>
-  <text x="264" y="386" text-anchor="end" class="small">Hayır</text>
+  <rect x="70" y="594" width="265" height="70" rx="8" class="search"/>
+  <text x="202" y="618" text-anchor="middle" class="text">2. Persistent fallback ara</text>
+  <text x="202" y="638" text-anchor="middle" class="code">imgType = PERSISTENT_APP</text>
+  <text x="202" y="657" text-anchor="middle" class="code">sonraki flash sayfaları</text>
+
+  <polygon points="202,690 330,752 202,814 74,752" class="decision" transform="translate(0,-16)"/>
+  <text x="202" y="726" text-anchor="middle" class="text">Geçerli fallback</text>
+  <text x="202" y="746" text-anchor="middle" class="text">buldu mu?</text>
+
+  <rect x="430" y="608" width="230" height="76" rx="8" class="fallback"/>
+  <text x="545" y="633" text-anchor="middle" class="text">old-firmware</text>
+  <text x="545" y="653" text-anchor="middle" class="small">prgEntry = 0x00030100</text>
+  <text x="545" y="672" text-anchor="middle" class="small">persistent fallback</text>
+
+  <rect x="430" y="702" width="230" height="44" rx="8" class="fallback"/>
+  <text x="545" y="729" text-anchor="middle" class="text">Geçerli imaj yok</text>
+
+  <rect x="730" y="88" width="405" height="590" rx="10" class="panel"/>
+  <text x="932" y="116" text-anchor="middle" class="text">Bim_findImage() iç kontrol sırası</text>
+  <text x="932" y="137" text-anchor="middle" class="small">Kaynak: bim_onchip_main.c:401-586</text>
+
+  <rect x="760" y="164" width="345" height="56" rx="7" class="panelRow"/>
+  <text x="782" y="187" class="text">1. Image ID oku</text>
+  <text x="782" y="207" class="code">readFlashPg(... imgID, 8)</text>
+
+  <rect x="760" y="236" width="345" height="56" rx="7" class="panelRow"/>
+  <text x="782" y="259" class="text">2. OAD header'ı oku</text>
+  <text x="782" y="279" class="code">readFlashPg(... OAD_IMG_HDR_LEN)</text>
+
+  <rect x="760" y="308" width="345" height="56" rx="7" class="panelRow"/>
+  <text x="782" y="331" class="text">3. Rol ve validation kontrolü</text>
+  <text x="782" y="351" class="code">imgType + evenBitCount(imgVld)</text>
+
+  <rect x="760" y="380" width="345" height="56" rx="7" class="panelRow"/>
+  <text x="782" y="403" class="text">4. Header sürüm uyumu</text>
+  <text x="782" y="423" class="code">bimVer == BIM_VER, metaVer == META_VER</text>
+
+  <rect x="760" y="452" width="345" height="62" rx="7" class="panelRow"/>
+  <text x="782" y="477" class="text">5. CRC / security kontrolü</text>
+  <text x="782" y="497" class="code">Release/security build'de aktif</text>
+
+  <rect x="760" y="532" width="345" height="62" rx="7" class="panelRow"/>
+  <text x="782" y="557" class="text">6. Geçerliyse uygulamaya atla</text>
+  <text x="782" y="577" class="code">jumpToPrgEntry(prgEntry)</text>
+
+  <text x="932" y="634" text-anchor="middle" class="small">Debug_unsecure yapıda CRC/imza üretim adımı zorunlu değildir.</text>
+  <text x="932" y="653" text-anchor="middle" class="small">Harita kanıtı: Bim_findImage=0x56258, main=0x564EC.</text>
+
+  <path class="arrow" d="M165 138 V156"/>
+  <path class="arrow" d="M165 214 V232"/>
+  <path class="arrow" d="M165 296 V326"/>
+  <path class="arrow" d="M202 396 V430"/>
+  <path class="arrow" d="M330 492 H430"/>
+  <path class="arrow" d="M202 554 V594"/>
+  <path class="arrow" d="M330 736 C370 736 380 646 430 646"/>
+  <path class="arrow" d="M202 752 C310 752 350 724 430 724"/>
+  <path class="dash" d="M335 360 C470 360 570 190 730 190"/>
+  <path class="dash" d="M335 630 C500 630 600 564 730 564"/>
+
+  <text x="356" y="484" class="small">Evet</text>
+  <text x="216" y="579" class="small">Hayır</text>
+  <text x="356" y="650" class="small">Evet</text>
+  <text x="310" y="724" class="small">Hayır</text>
 
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
-      <path d="M0,0 L0,6 L9,3 z" fill="#6b7280"/>
+      <path d="M0,0 L0,6 L9,3 z" fill="#475569"/>
     </marker>
   </defs>
 </svg>
