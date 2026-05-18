@@ -34,6 +34,7 @@ alanlarında `crc32`, `len`, `imgEndAddr` ve segment uzunluklarının debug sena
 | Dosya | Bizim için anlamı |
 | --- | --- |
 | `../bim_onchip/Debug_unsecure/bim_onchip.hex` | Cihaza yazılacak asıl BIM dosyasıdır. Intel HEX formatında olduğu için adresleri dosyanın içinde taşır. UniFlash veya CCS ile doğrudan programlanabilir. |
+| `bim_onchip-trace.hex` | BIM karar akışını seri porta loglayan izleme amaçlı BIM çıktısıdır. Normal firmware testlerinde şart değildir; IMGID reddi ve fallback kararını görmek için kullanılır. |
 | `../bim_onchip/Debug_unsecure/bim_onchip.map` | BIM'in flash/RAM yerleşimini doğruladığımız ana rapordur. `FLASH_BIM`, `FLASH_CCFG`, entry point, `.resetVecs`, `.text` ve `.ccfg` adresleri buradan okunur. |
 | `../bim_onchip/Debug_unsecure/bim_onchip_linkInfo.xml` | Linker bilgisinin XML karşılığıdır. Otomatik kontrol veya ayrıntılı section analizi gerektiğinde kullanılır. README'deki adreslerin `map` ile aynı olduğunu buradan da doğrulayabiliriz. |
 | `../bim_onchip/Debug_unsecure/bim_onchip.out` | Debug/ELF çıktısıdır. CCS ile debug yapılacaksa veya sembol tablosu incelenecekse işe yarar; cihaza normal yükleme için `.hex` tercih edilir. |
@@ -42,6 +43,28 @@ alanlarında `crc32`, `len`, `imgEndAddr` ve segment uzunluklarının debug sena
 | `../bim_onchip/.project`, `.cproject`, `.ccsproject` | CCS'in projeyi tanıması için gereken proje metadata dosyalarıdır. BIM'i CCS'e import ederken bu dosyalar klasörde kalmalıdır. |
 | `../bim_onchip/targetConfigs/CC1352R1F3.ccxml` | CCS debug/programlama oturumu için hedef cihaz dosyasıdır. Kart CCS üzerinden bağlanacaksa kullanılır. |
 | `../bim_onchip/Debug_unsecure.zip` | `Debug_unsecure` çıktılarının paketlenmiş halidir. Projeyi başka makineye taşırken kullanışlıdır; günlük doğrulamada açılmış klasördeki dosyalar yeterlidir. |
+
+## Trace BIM Kullanımı
+
+Trace BIM, normal BIM'in yerleşimini değiştirmez; yine sector `43`
+(`0x00056000 - 0x00057FFF`) alanına yazılır. Ek farkı, BIM image seçim
+adımlarında seri porta daha ayrıntılı log basmasıdır. Bu sayede bozuk user
+imajı, yanlış IMGID veya fallback seçimi cihaz üzerinde doğrudan gözlenebilir.
+
+Bozuk IMGID senaryosunda beklenen akış:
+
+```text
+1. bim_onchip-trace.hex sector 43'e yazılır.
+2. old-firmware.hex persistent fallback slotuna yazılır.
+3. new-firmware-broken.hex user slotuna yazılır.
+4. Reset sonrası BIM user imajını reddeder.
+5. old-firmware heartbeat logları görünür.
+```
+
+`new-firmware-broken.c` içindeki logların görünmesi hata kabul edilir; çünkü
+BIM'in `BAD-IMG!` header'lı imaja hiç atlamaması gerekir. Trace BIM sadece
+gözlem için kullanılmalıdır. Sector 43, CCFG alanını da içerdiği için sadece BIM
+güncelleneceği zaman silinmelidir.
 
 ## Gereksiz Build Çıktıları
 

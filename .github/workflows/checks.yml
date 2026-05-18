@@ -92,8 +92,10 @@ jobs:
           gcc -std=c99 -fsyntax-only -Wall -Wextra -I.ci-stubs -I. \
             old-firmware.c \
             new-firmware.c \
+            new-firmware-broken.c \
             oad_hdr.c \
-            oad_hdr_old.c
+            oad_hdr_old.c \
+            oad_hdr_broken.c
 
       - name: Check helper scripts
         shell: bash
