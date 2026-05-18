@@ -114,6 +114,33 @@ header ve flash adresleri mevcut BIM'in arama sırasına göre düzenlenir.
 Mevcut BIM önce page 0'daki user image'ı kontrol eder. Geçerli `new-firmware`
 yoksa persistent fallback slotundaki `old-firmware` imajına geçer.
 
+## Flash Page Haritası
+
+CC1352R flash alanı bu projede `0x00058000` byte kabul edilir. Her flash
+page/sector `0x2000` byte, yani 8 KB boyutundadır. Toplam page sayısı `44`'tür
+ve UniFlash'teki sector numaraları aşağıdaki page numaralarıyla aynıdır.
+
+| Page / sector | Adres aralığı | Boyut | Bölge | Kullanım |
+| ---: | ---: | ---: | --- | --- |
+| `0 - 23` | `0x00000000 - 0x0002FFFF` | `0x30000` / 192 KB | User image slot | `new-firmware` ve `new-firmware-broken`; header `0x00000000`, entry `0x00000100` |
+| `24 - 40` | `0x00030000 - 0x00051FFF` | `0x22000` / 136 KB | Persistent fallback slot | İlk çalışan sağlam imaj olan `old-firmware`; header `0x00030000`, entry `0x00030100` |
+| `41` | `0x00052000 - 0x00053FFF` | `0x2000` / 8 KB | Update metadata | OAD metadata için ayrılmış alan |
+| `42` | `0x00054000 - 0x00055FFF` | `0x2000` / 8 KB | Recovery | Kurtarma/staging için ayrılmış alan |
+| `43` | `0x00056000 - 0x00057FFF` | `0x2000` / 8 KB | BIM + CCFG | TI BIM ve CCFG; yanlış silinirse cihaz boot akışına giremeyebilir |
+
+Pratik yükleme sırası:
+
+| İşlem | UniFlash'te silinecek sector | Yüklenecek dosya |
+| --- | ---: | --- |
+| Eski fallback imajı kur | `24 - 40` | `upload/old-firmware.hex` |
+| Yeni firmware dene | `0 - 23` | `upload/new-firmware.hex` |
+| Bozuk imaj/fallback testi yap | `0 - 23` | `upload/new-firmware-broken.hex` |
+| BIM'i güncelle | `43` | `bim_onchip.hex` veya trace alınacaksa `bim_onchip-trace.hex` |
+
+`0 - 23` user slotu silindiğinde fallback slotu korunur. `24 - 40` silinirse
+sağlam eski imaj kaybolur. `43` ise BIM + CCFG olduğu için yalnızca BIM
+güncelleneceği zaman silinmelidir; full chip erase bu düzeni bozabilir.
+
 ## Kod Dosyaları
 
 | Dosya | Görev |
