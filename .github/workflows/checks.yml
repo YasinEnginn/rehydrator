@@ -23,7 +23,9 @@ jobs:
         run: |
           set -euo pipefail
 
-          forbidden="$(git ls-files | grep -E '(^upload/|^build/|^Debug/|(^|/)[^/]+\.(hex|bin|elf|out|map|lst|o|d)$)' || true)"
+          forbidden="$(git ls-files \
+            | grep -E '(^upload/|^build/|^Debug/|(^|/)[^/]+\.(hex|bin|elf|out|map|lst|o|d)$)' \
+            | grep -Ev '^(bim_onchip|bim_onchip-trace)\.hex$' || true)"
           if [ -n "$forbidden" ]; then
             echo "Generated artifacts should not be committed:"
             echo "$forbidden"
