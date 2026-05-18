@@ -17,8 +17,10 @@ https://www.ti.com/tool/UNIFLASH
 | Dosya | Kaynak | Not |
 | --- | --- | --- |
 | `../bim_onchip/Debug_unsecure/bim_onchip.hex` | TI BIM projesi | BIM ve CCFG alanını içerir. |
+| `bim_onchip-trace.hex` | Trace BIM çıktısı | IMGID/fallback kararlarını seri porttan görmek için normal BIM yerine yazılabilir. |
 | `upload/old-firmware.hex` | Bu projenin `upload-files` hedefi | Eski ve ilk çalıştırılacak persistent fallback firmware imajıdır. |
 | `upload/new-firmware.hex` | Bu projenin `upload-files` hedefi | Yeni user/update firmware imajıdır. |
+| `upload/new-firmware-broken.hex` | Bu projenin `new-firmware-broken-upload-files` hedefi | Geçersiz IMGID ile fallback davranışını test eder. |
 
 ## Yükleme Senaryosu
 
@@ -118,3 +120,19 @@ new-firmware çalışırsa kırmızı LED heartbeat
 İstersen üç HEX dosyasını tek oturumda art arda da yazabilirsin. Bu durumda
 reset sonrası doğrudan `new-firmware` çalışır; `old-firmware` fallback olarak
 flash'ta kalır.
+
+## Bozuk IMGID Test Sırası
+
+Fallback davranışını görmek için valid `new-firmware.hex` yerine bozuk test imajı
+yazılır:
+
+```text
+1. bim_onchip-trace.hex
+2. upload/old-firmware.hex
+3. upload/new-firmware-broken.hex
+4. Reset -> BIM user imajını reddeder, old-firmware çalışır
+```
+
+Bu testte `new-firmware-broken` logu görülmemelidir. Seri portta trace BIM hata
+sebebini, uygulama tarafında ise `[OLD-FW]` heartbeat logları fallback sonucunu
+gösterir.

@@ -1,5 +1,10 @@
 ENTRY(ResetISR)
 
+/*
+ * This script intentionally mirrors new-firmware.ld. The section layout stays
+ * the same for TI BIM/OAD compatibility; only the flash origins move this image
+ * into the persistent fallback slot at 0x00030000.
+ */
 MEMORY
 {
     FLASH_IMG_HDR (RX) : ORIGIN = 0x00030000, LENGTH = 0x00000100

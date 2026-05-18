@@ -48,6 +48,7 @@ upload/old-firmware.hex
 upload/new-firmware.hex
 upload/old-firmware.bin
 upload/new-firmware.bin
+upload/manifest.txt
 ```
 
 UniFlash ile yükleme yaparken mümkünse `.hex` dosyalarını kullan. HEX formatında
@@ -67,6 +68,68 @@ Build sonrasında temel section adreslerini kontrol etmek için:
 scripts/verify-layout.sh
 ```
 
+Bozuk IMGID fallback test imajını üretmek için:
+
+```sh
+make TARGET=simplelink BOARD=sensortag/cc1352r1 new-firmware-broken-upload-files
+```
+
+Bu hedef `upload/new-firmware-broken.hex`, `upload/new-firmware-broken.bin` ve
+güncel `upload/manifest.txt` dosyasını üretir.
+
+## Seri Port Logları
+
+Ubuntu üzerinde cihaz loglarını izlemek için `picocom` kullanılabilir. Kurulu
+değilse önce yükle:
+
+```sh
+sudo apt update
+sudo apt install -y picocom
+```
+
+CC1352R kartı genellikle `/dev/ttyACM0` olarak görünür. Logları düzgün satır
+sonlarıyla okumak için:
+
+```sh
+picocom -b 115200 --imap lfcrlf /dev/ttyACM0
+```
+
+`--imap lfcrlf`, cihazdan gelen `LF` satır sonunu terminalde `CRLF` olarak
+gösterir; böylece loglar merdiven gibi kaymadan alt alta yazılır. Çıkmak için
+`Ctrl-A` ardından `Ctrl-X` kullanılabilir.
+
+Yetki hatası alınırsa kullanıcıyı `dialout` grubuna ekleyip oturumu yeniden aç:
+
+```sh
+sudo usermod -aG dialout $USER
+```
+
+## BIM Trace ve Hata Gözlemi
+
+`bim_onchip-trace.hex`, normal `bim_onchip.hex` ile aynı flash bölgesine yazılan
+izleme amaçlı BIM çıktısıdır. Farkı, BIM karar akışı sırasında seri porta ek log
+basmasıdır; böylece özellikle IMGID hatası gibi durumlarda BIM'in neden user
+imajına atlamadığını görmek kolaylaşır.
+
+Beklenen kullanım:
+
+```text
+1. Sector 43 silinir ve bim_onchip-trace.hex yazılır.
+2. Sector 24 - 40 aralığına upload/old-firmware.hex yazılır.
+3. Sector 0 - 23 aralığına upload/new-firmware-broken.hex yazılır.
+4. Reset sonrası BIM bozuk user imajını reddeder ve old-firmware fallback çalışır.
+```
+
+IMGID hatalı bozuk imajda beklenen gözlem, trace BIM loglarında user imajının
+reddedilmesi; uygulama tarafında ise `[OLD-FW]` heartbeat loglarının devam
+etmesidir. `new-firmware-broken.c` içindeki uygulama loglarının görünmemesi
+doğru sonuçtur, çünkü BIM o imaja atlamamalıdır.
+
+Sector `43`, BIM + CCFG alanıdır. Bu alan yanlışlıkla silinirse cihaz reset
+sonrası BIM'e giremeyebilir veya CCFG ayarları kaybolabilir. Bu yüzden sector 43
+yalnızca BIM güncelleneceği zaman silinmeli; firmware denemelerinde sadece
+ilgili firmware slotları (`0 - 23` veya `24 - 40`) silinmelidir.
+
 ## Doküman Haritası
 
 README kısa tutulmuştur; ayrıntılı teknik açıklamalar `docs/` altındadır.
@@ -79,7 +142,7 @@ README kısa tutulmuştur; ayrıntılı teknik açıklamalar `docs/` altındadı
 | [docs/uniflash-guide.md](docs/uniflash-guide.md) | UniFlash ile güvenli yükleme sırası, HEX/BIN farkı ve beklenen LED davranışı |
 | [docs/glossary.md](docs/glossary.md) | BIM, OAD, CCFG, slot, image type, section ve artifact terimleri sözlüğü |
 | [docs/references.md](docs/references.md) | TI, UniFlash, Contiki-NG, GNU araçları, Mermaid ve görsel kaynak bağlantıları |
-| [scripts/verify-layout.sh](scripts/verify-layout.sh) | Build sonrası `.image_header` ve `.resetVecs` adreslerini kontrol eden yardımcı script |
+| [scripts/verify-layout.sh](scripts/verify-layout.sh) | Build sonrası section adreslerini, OAD header alanlarını ve slot taşmalarını kontrol eden yardımcı script |
 
 ## Kapsam
 
@@ -141,19 +204,32 @@ Pratik yükleme sırası:
 sağlam eski imaj kaybolur. `43` ise BIM + CCFG olduğu için yalnızca BIM
 güncelleneceği zaman silinmelidir; full chip erase bu düzeni bozabilir.
 
+## Test Matrisi
+
+| Senaryo | Flash durumu | Beklenen log | Beklenen sonuç |
+| --- | --- | --- | --- |
+| Sadece old firmware | BIM + `old-firmware`, user slot boş | `[OLD-FW] heartbeat` | BIM fallback slota atlar, eski imaj çalışır |
+| Old + valid new firmware | BIM + `old-firmware` + `new-firmware` | `[NEW-FW] heartbeat` | BIM page 0 user imajını seçer |
+| Old + broken IMGID firmware | BIM + `old-firmware` + `new-firmware-broken` | `[OLD-FW] heartbeat` | Bozuk user imaj reddedilir, fallback korunur |
+| Trace BIM + broken IMGID | `bim_onchip-trace.hex` + old + broken | BIM reject logları ve `[OLD-FW] heartbeat` | Hata sebebi seri porttan gözlenir |
+| Yanlış sector silme | Sector `43` veya `24 - 40` yanlış silinir | BIM/firmware logu kaybolabilir | BIM/CCFG veya fallback zarar görebilir; tekrar programlama gerekir |
+
 ## Kod Dosyaları
 
 | Dosya | Görev |
 | --- | --- |
 | `old-firmware.c` | Persistent fallback uygulaması; slot bilgisini loglar ve yeşil LED heartbeat üretir. |
 | `new-firmware.c` | User/update firmware uygulaması; sürüm/slot bilgisini loglar ve kırmızı LED heartbeat üretir. |
+| `new-firmware-broken.c` | BIM'in reddetmesi gereken bozuk user imaj senaryosu için güvenlik ağı uygulaması. |
 | `oad_hdr.c` | User imaj için `_imgHdr` OAD image header nesnesini tanımlar. |
 | `oad_hdr_old.c` | Persistent fallback imaj için `_imgHdr` OAD image header nesnesini tanımlar. |
+| `oad_hdr_broken.c` | Geçersiz `BAD-IMG!` IMGID alanıyla fallback test header'ını tanımlar. |
 | `oad_image_header.h` | TI OAD header alanları için sabitleri ve packed struct tanımlarını içerir. |
 | `oad_layout.h` | Flash slot adresleri, entry adresleri ve firmware versiyonlarını merkezi olarak tanımlar. |
 | `new-firmware.ld` | User imaj linker scriptidir; header'ı `0x00000000`, reset vector'ı `0x00000100` adresine yerleştirir. |
 | `old-firmware.ld` | Persistent fallback linker scriptidir; header'ı `0x00030000`, reset vector'ı `0x00030100` adresine yerleştirir. |
 | `Makefile` | Hedef seçimini, OAD header kaynağını ve `.hex` / `.bin` üretimini yönetir. |
+| `scripts/verify-layout.sh` | Section adreslerini, header alanlarını ve slot taşmalarını kontrol eder. |
 | `project-conf.h` | Proje seviyesinde Contiki ayarlarını içerir. |
 
 ## Repo Hijyeni

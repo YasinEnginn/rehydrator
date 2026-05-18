@@ -21,6 +21,12 @@ Yeni/user update imaj:
 make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=new-firmware.ld new-firmware
 ```
 
+Bozuk IMGID fallback test imajı:
+
+```sh
+make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=new-firmware.ld new-firmware-broken
+```
+
 `CONTIKI ?= ../..` değeri, bu klasörün Contiki-NG kaynak ağacına göre
 konumlandırıldığını varsayar. Proje farklı bir yerdeyse derleme sırasında
 `CONTIKI=/path/to/contiki-ng` verilebilir.
@@ -40,6 +46,14 @@ Bu komut sırasıyla şunları yapar:
 2. `new-firmware` imajını `new-firmware.ld` ile derler.
 3. Her iki ELF çıktısını `arm-none-eabi-objcopy` ile `.hex` ve `.bin` formatına çevirir.
 4. Dosyaları `upload/` klasörüne koyar.
+5. `upload/manifest.txt` içinde dosya hash'lerini, build zamanını, git commit'ini
+   ve slot bilgilerini özetler.
+
+Bozuk IMGID test çıktısını üretmek için:
+
+```sh
+make TARGET=simplelink BOARD=sensortag/cc1352r1 new-firmware-broken-upload-files
+```
 
 Contiki-NG, ELF dosyalarını `build/` altında hedef ve board bilgisine göre iç içe
 klasörlere koyabilir. Bu yüzden `Makefile`, ELF yolunu sabit varsaymaz; derleme
@@ -65,6 +79,9 @@ make TARGET=simplelink BOARD=sensortag/cc1352r1 upload-files
 | `upload/old-firmware.bin` | Persistent fallback raw binary | `0x00030000` |
 | `upload/new-firmware.hex` | Yeni user firmware, OAD header dahil | Adres HEX içinde gömülü |
 | `upload/new-firmware.bin` | Yeni user firmware raw binary | `0x00000000` |
+| `upload/new-firmware-broken.hex` | Geçersiz IMGID içeren fallback test imajı | Adres HEX içinde gömülü |
+| `upload/new-firmware-broken.bin` | Geçersiz IMGID test raw binary | `0x00000000` |
+| `upload/manifest.txt` | Üretilen artifact'lerin SHA256, slot ve versiyon özeti | Programlanmaz |
 
 `arm-none-eabi-objcopy` PATH içinde değilse komut şu şekilde çalıştırılabilir:
 
@@ -76,6 +93,27 @@ Yükleme için mümkünse `.hex` dosyaları tercih edilmelidir. HEX formatı adr
 bilgisini taşıdığı için `old-firmware` ve `new-firmware` doğru flash slotlarına
 yerleşir. `.bin` dosyaları raw çıktıdır; programlama aracında başlangıç adresi
 elle verilmelidir.
+
+## Artifact Manifest
+
+`upload/manifest.txt`, build çıktılarının hızlı kontrolü için üretilir. Dosya
+TSV formatındadır ve şu bilgileri içerir:
+
+| Alan | Anlamı |
+| --- | --- |
+| `file` | Üretilen `.hex` veya `.bin` dosyası |
+| `sha256` | Dosyanın SHA256 özeti |
+| `flash_start` | BIN olarak yazılacaksa kullanılacak başlangıç adresi |
+| `slot` | `user` veya `persistent` flash slotu |
+| `firmware_version` | Header'da kullanılan firmware versiyon değeri |
+| `role` | İmajın valid update, fallback veya invalid IMGID test rolü |
+
+Örnek kontrol:
+
+```sh
+cat upload/manifest.txt
+awk -F '\t' 'NR > 7 { print $2 "  upload/" $1 }' upload/manifest.txt | sha256sum -c -
+```
 
 ## Docker'dan Dosya Alma
 
@@ -217,6 +255,7 @@ Beklenen:
 ```text
 old-firmware: .image_header 0x00030000, .resetVecs 0x00030100
 new-firmware: .image_header 0x00000000, .resetVecs 0x00000100
+new-firmware-broken: .image_header 0x00000000, .resetVecs 0x00000100
 ```
 
 OAD header içeriğini kontrol etmek için:
@@ -240,10 +279,25 @@ new-firmware:
   imgType   = 0x07
   prgEntry  = 0x00000100
   startAddr = 0x00000000
+
+new-firmware-broken:
+  magic     = BAD-IMG!
+  imgType   = 0x07
+  prgEntry  = 0x00000100
+  startAddr = 0x00000000
 ```
 
-Yardımcı script aynı section adreslerini otomatik kontrol eder:
+Yardımcı script section adreslerini, OAD header alanlarını ve slot sınırlarını
+otomatik kontrol eder:
 
 ```sh
 scripts/verify-layout.sh
+```
+
+Script varsayılan olarak `old-firmware` ve `new-firmware` ELF dosyalarını zorunlu
+kontrol eder. `new-firmware-broken` derlendiyse onu da kontrol eder. Bozuk test
+imajını zorunlu yapmak için:
+
+```sh
+REQUIRE_BROKEN=1 scripts/verify-layout.sh
 ```
