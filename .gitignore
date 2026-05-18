@@ -16,6 +16,7 @@ upload/
 
 # Tracked BIM flashing artifact
 !bim_onchip.hex
+!bim_onchip-trace.hex
 
 # CCS / Eclipse generated files
 Debug/
