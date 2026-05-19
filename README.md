@@ -130,22 +130,23 @@ This project is useful for:
 
 ## Repository Map
 
-Firmware source files remain in the repository root to match the current
-Contiki-NG example build flow. Documentation and third-party binary artifacts
-are grouped separately.
+Application sources, OAD header sources, public headers, linker scripts,
+documentation, and third-party binary artifacts are grouped into dedicated
+directories while the top-level `Makefile` remains the build entry point.
 
 | Path | Purpose |
 | --- | --- |
-| `old-firmware.c` | Persistent fallback application with green LED heartbeat |
-| `new-firmware.c` | Valid user/update application with red LED heartbeat |
-| `new-firmware-broken.c` | Invalid IMGID scenario for fallback validation |
-| `oad_hdr.c` | OAD header for the valid user image |
-| `oad_hdr_old.c` | OAD header for the persistent fallback image |
-| `oad_hdr_broken.c` | OAD header with intentionally invalid `BAD-IMG!` ID |
-| `oad_image_header.h` | Packed TI OAD image header definitions |
-| `oad_layout.h` | Central flash slot, entry point, and version constants |
-| `old-firmware.ld` | Linker script for the persistent fallback slot |
-| `new-firmware.ld` | Linker script for the page 0 user slot |
+| `src/old-firmware.c` | Persistent fallback application with green LED heartbeat |
+| `src/new-firmware.c` | Valid user/update application with red LED heartbeat |
+| `src/new-firmware-broken.c` | Invalid IMGID scenario for fallback validation |
+| `src/oad_hdr.c` | OAD header for the valid user image |
+| `src/oad_hdr_old.c` | OAD header for the persistent fallback image |
+| `src/oad_hdr_broken.c` | OAD header with intentionally invalid `BAD-IMG!` ID |
+| `include/oad_image_header.h` | Packed TI OAD image header definitions |
+| `include/oad_layout.h` | Central flash slot, entry point, and version constants |
+| `include/project-conf.h` | Project-level Contiki-NG configuration |
+| `linker/old-firmware.ld` | Linker script for the persistent fallback slot |
+| `linker/new-firmware.ld` | Linker script for the page 0 user slot |
 | `Makefile` | Contiki-NG build targets and upload artifact generation |
 | `scripts/verify-layout.sh` | ELF section, OAD header, and slot-boundary checks |
 | `bim/` | Reference BIM HEX artifacts and redistribution notice |

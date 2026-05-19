@@ -1,14 +1,14 @@
 ENTRY(ResetISR)
 
 /*
- * This script intentionally mirrors old-firmware.ld. The section layout stays
+ * This script intentionally mirrors linker/new-firmware.ld. The section layout stays
  * the same for TI BIM/OAD compatibility; only the flash origins move this image
- * into the user/update slot at 0x00000000.
+ * into the persistent fallback slot at 0x00030000.
  */
 MEMORY
 {
-    FLASH_IMG_HDR (RX) : ORIGIN = 0x00000000, LENGTH = 0x00000100
-    FLASH         (RX) : ORIGIN = 0x00000100, LENGTH = 0x0002FF00
+    FLASH_IMG_HDR (RX) : ORIGIN = 0x00030000, LENGTH = 0x00000100
+    FLASH         (RX) : ORIGIN = 0x00030100, LENGTH = 0x00021F00
     SRAM          (RWX): ORIGIN = 0x20000000, LENGTH = 0x00014000
     GPRAM         (RWX): ORIGIN = 0x11000000, LENGTH = 0x00002000
 }

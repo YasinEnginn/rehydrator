@@ -70,7 +70,7 @@ açıklar. Terimler alfabetik değil, konu gruplarına göre düzenlenmiştir.
 
 | Terim | Açıklama |
 | --- | --- |
-| `_imgHdr` | OAD image header struct nesnesi. `oad_hdr.c` ve `oad_hdr_old.c` içinde tanımlanır. |
+| `_imgHdr` | OAD image header struct nesnesi. `src/oad_hdr.c` ve `src/oad_hdr_old.c` içinde tanımlanır. |
 | `imgID` | İmaj kimliği. Bu projede `CC13x2R1`. |
 | `crc32` | Image CRC alanı. Debug BIM senaryosunda `0xFFFFFFFF` kalması kabul edilir. |
 | `bimVer` | BIM sürüm bilgisi. |
@@ -101,7 +101,7 @@ açıklar. Terimler alfabetik değil, konu gruplarına göre düzenlenmiştir.
 | `Makefile` | Hedef seçimi, linker script seçimi ve upload artifact üretimini yönetir. |
 | `LDSCRIPT` | Contiki-NG build sistemine verilecek linker script değişkeni. |
 | Linker script | Section'ların flash/RAM adreslerini belirleyen `.ld` dosyası. |
-| `PROJECT_SOURCEFILES` | Makefile içinde hedefe göre `oad_hdr.c` veya `oad_hdr_old.c` eklemek için kullanılır. |
+| `PROJECT_SOURCEFILES` | Makefile içinde hedefe göre `src/oad_hdr.c` veya `src/oad_hdr_old.c` kaynaklarını eklemek için kullanılır. |
 | ELF | Link sonrası üretilen sembollü firmware çıktısı. `readelf` ve `objdump` ile incelenir. |
 | HEX | Intel HEX formatı. Adres bilgisi dosyanın içinde taşındığı için UniFlash için tercih edilir. |
 | BIN | Raw binary çıktı. Adres bilgisi içermez; programlama aracında başlangıç adresi elle verilmelidir. |

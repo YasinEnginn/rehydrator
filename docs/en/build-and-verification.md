@@ -10,19 +10,19 @@ Contiki-NG uses a global `LDSCRIPT` value, so each image is built separately.
 Persistent fallback image:
 
 ```sh
-make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=old-firmware.ld old-firmware
+make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=linker/old-firmware.ld old-firmware
 ```
 
 Valid user/update image:
 
 ```sh
-make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=new-firmware.ld new-firmware
+make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=linker/new-firmware.ld new-firmware
 ```
 
 Broken IMGID fallback-test image:
 
 ```sh
-make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=new-firmware.ld new-firmware-broken
+make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=linker/new-firmware.ld new-firmware-broken
 ```
 
 If this project is not placed relative to a Contiki-NG tree as expected by the

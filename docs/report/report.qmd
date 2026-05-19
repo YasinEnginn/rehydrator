@@ -262,7 +262,7 @@ Bu çalışmanın katkısı üç noktada özetlenebilir. İlk olarak, Contiki-NG
 
 CC1352R, ARM Cortex-M tabanlı SimpleLink ailesine ait bir kablosuz mikrodenetleyicidir. Bu sınıftaki sistemlerde uygulama kodu, sabit adresli flash bölgelerine yerleştirilir; reset sonrasında çalıştırılacak kodun başlangıcı ise vektör tablosu ve boot süreci üzerinden belirlenir. Dolayısıyla firmware imajının dosya olarak var olması tek başına yeterli değildir; imajın beklenen adreste, beklenen başlıkla ve beklenen giriş noktasıyla bulunması gerekir.
 
-TI OAD modelinde firmware imajları OAD image header ile tanımlanır. Bu header; imaj kimliği, CRC alanı, BIM uyumluluğu, imaj tipi, Image Validation durumu, uzunluk ve `prgEntry` gibi boot kararını etkileyen alanları içerir [@ti_oad_header]. Yerel SDK'daki `oad_image_header.h` dosyasında bu alanların yapısal karşılığı görülebilir. Bu nedenle rapordaki boot yorumu yalnızca dokümantasyona değil, yerel SimpleLink SDK kaynaklarına da dayandırılmıştır.
+TI OAD modelinde firmware imajları OAD image header ile tanımlanır. Bu header; imaj kimliği, CRC alanı, BIM uyumluluğu, imaj tipi, Image Validation durumu, uzunluk ve `prgEntry` gibi boot kararını etkileyen alanları içerir [@ti_oad_header]. Yerel SDK'daki `oad_image_header.h` dosyasında ve bu projedeki `include/oad_image_header.h` uyarlamasında bu alanların yapısal karşılığı görülebilir. Bu nedenle rapordaki boot yorumu yalnızca dokümantasyona değil, yerel SimpleLink SDK kaynaklarına da dayandırılmıştır.
 
 BIM tarafında temel davranış şudur: reset sonrasında önce user/app-stack-library rolündeki aday imaj aranır; uygun bir imaj bulunamazsa persistent fallback rolündeki imaj değerlendirilir. `bim_onchip_main.c` içindeki `main()` ve `Bim_findImage()` fonksiyonları bu karar akışının çekirdeğini oluşturur. `bim_util.c` içindeki `imgIDCheck()`, `evenBitCount()` ve `jumpToPrgEntry()` yardımcıları ise imaj kimliğinin tanınması, validation alanının yorumlanması ve uygulamaya geçiş adımlarını tamamlar.
 
@@ -274,7 +274,7 @@ Bu çalışma kapsamında BIM kaynak kodu değiştirilmemiştir. Amaç, mevcut B
 
 Çalışma CC1352R hedefi için Contiki-NG tabanlı firmware üretimi üzerine kurulmuştur [@contiking; @contiki_simplelink]. Proje tarafında `old-firmware` persistent fallback rolünü, `new-firmware` ise BIM'in öncelikli değerlendirdiği user image rolünü temsil eder. Boot tarafında TI'nin mevcut on-chip BIM yaklaşımı esas alınmış, yeni bir bootloader yazılmamış ve BIM kaynak kodu değiştirilmemiştir.
 
-Firmware üretiminde iki uygulama kaynak dosyası, iki OAD header kaynağı ve iki linker script birlikte kullanılmıştır. `old-firmware.c` ve `new-firmware.c` uygulama davranışını; `oad_hdr_old.c` ve `oad_hdr.c` ilgili OAD header alanlarını; `old-firmware.ld` ve `new-firmware.ld` ise header, reset vector ve program section yerleşimlerini belirler. Slot sabitleri `oad_layout.h` içinde tutulmuştur [@rehydrator_repo].
+Firmware üretiminde uygulama kaynak dosyaları, OAD header kaynakları ve linker scriptleri birlikte kullanılmıştır. `src/old-firmware.c` ve `src/new-firmware.c` uygulama davranışını; `src/oad_hdr_old.c` ve `src/oad_hdr.c` ilgili OAD header alanlarını; `linker/old-firmware.ld` ve `linker/new-firmware.ld` ise header, reset vector ve program section yerleşimlerini belirler. Slot sabitleri `include/oad_layout.h` içinde tutulmuştur [@rehydrator_repo].
 
 ## Firmware İmajlarının Üretilmesi
 
@@ -401,7 +401,7 @@ Raporun bootloader yorumu tek bir dosyaya dayandırılmamıştır. TI dokümanı
 | `C:/ti/.../source/ti/common/cc26xx/oad/oad_image_header.h` | `imgID`, `crc32`, `bimVer`, `metaVer`, `imgType`, `imgVld`, `len`, `prgEntry` alanları | OAD header tasarımı |
 | `bim_onchip/Debug_unsecure/bim_onchip.map` | BIM kodunun, reset vector tablosunun, önemli fonksiyonların ve CCFG bölgesinin gerçek adresleri | Bellek yerleşimi doğrulaması |
 | `bim_onchip/bim_cc26x2_cc13x2.cmd` | BIM ve CCFG bölgelerinin linker seviyesindeki flash aralığı | Kritik boot alanının sınırları |
-| `oad_layout.h`, `oad_hdr*.c`, `*.ld` | User ve persistent imajların adresleri, header değerleri ve entry noktaları | Proje yerleşimi |
+| `include/oad_layout.h`, `src/oad_hdr*.c`, `linker/*.ld` | User ve persistent imajların adresleri, header değerleri ve entry noktaları | Proje yerleşimi |
 
 **Ek Tablo A2. BIM algoritması için önerilen kod okuma sırası**
 
@@ -409,7 +409,7 @@ Raporun bootloader yorumu tek bir dosyaya dayandırılmamıştır. TI dokümanı
 |---:|---|---|---|
 | 1 | `bim_onchip_main.c:613` ve `bim_onchip_main.c:401` | `main()` önce user/app-stack-library imajı arar; `Bim_findImage()` aday imajı doğrular. | `new-firmware` ilk aday olarak `0x00000000` slotuna konur. |
 | 2 | `bim_util.c:88`, `bim_util.c:130`, `bim_util.c:221` | `jumpToPrgEntry()` uygulamaya atlar; `imgIDCheck()` OAD imaj kimliğini tanır; `evenBitCount()` validation alanını yorumlar. | Header veya validation uygun değilse imaj çalıştırılmaz. |
-| 3 | `oad_image_header.h:706` | BIM'in okuduğu sabit header alanları tanımlıdır. | `oad_hdr.c` ve `oad_hdr_old.c` bu alanları BIM'in beklediği biçimde doldurur. |
+| 3 | `oad_image_header.h:706` | BIM'in okuduğu sabit header alanları tanımlıdır. | `src/oad_hdr.c` ve `src/oad_hdr_old.c` bu alanları BIM'in beklediği biçimde doldurur. |
 | 4 | `bim_onchip.map:7`, `bim_onchip.map:49-67` | Derlenen BIM'in entry point'i ve önemli fonksiyon adresleri görülür. | Kaynak kodda anlatılan algoritmanın ikili çıktıya girdiği doğrulanır. |
 | 5 | `bim_cc26x2_cc13x2.cmd:128`, `bim_cc26x2_cc13x2.cmd:132`, `bim_cc26x2_cc13x2.cmd:181` | BIM'in `0x00056000`, CCFG'nin `0x00057FA8` çevresine yerleştiği görülür. | Uygulama imajları `0x00056000 - 0x00057FFF` aralığına taşmamalıdır. |
 
@@ -433,13 +433,13 @@ Hiç geçerli imaj bulunamazsa debug build'de hata göstergesi veya bekleme davr
 
 | Dosya | Görevi |
 |---|---|
-| `old-firmware.c` | Persistent fallback uygulamasıdır; seri log üzerinden eski imajın çalıştığını gösterir. |
-| `new-firmware.c` | User/update uygulamasıdır; BIM'in yeni imaja geçtiğini seri log üzerinden gösterir. |
-| `oad_layout.h` | Flash slot adreslerini, slot boyutlarını, entry adreslerini ve sürümleri tanımlar. |
-| `oad_hdr_old.c` | `old-firmware` için `PERSISTENT_APP` tipinde OAD image header üretir. |
-| `oad_hdr.c` | `new-firmware` için `APPSTACKLIB` tipinde OAD image header üretir. |
-| `old-firmware.ld` | Eski imajın header ve reset vector adreslerini persistent fallback slotuna taşır. |
-| `new-firmware.ld` | Yeni imajın header ve reset vector adreslerini page 0 user slotuna taşır. |
+| `src/old-firmware.c` | Persistent fallback uygulamasıdır; seri log üzerinden eski imajın çalıştığını gösterir. |
+| `src/new-firmware.c` | User/update uygulamasıdır; BIM'in yeni imaja geçtiğini seri log üzerinden gösterir. |
+| `include/oad_layout.h` | Flash slot adreslerini, slot boyutlarını, entry adreslerini ve sürümleri tanımlar. |
+| `src/oad_hdr_old.c` | `old-firmware` için `PERSISTENT_APP` tipinde OAD image header üretir. |
+| `src/oad_hdr.c` | `new-firmware` için `APPSTACKLIB` tipinde OAD image header üretir. |
+| `linker/old-firmware.ld` | Eski imajın header ve reset vector adreslerini persistent fallback slotuna taşır. |
+| `linker/new-firmware.ld` | Yeni imajın header ve reset vector adreslerini page 0 user slotuna taşır. |
 | `Makefile` | İmajları ayrı derler, doğru header dosyasını seçer ve HEX/BIN çıktıları üretir. |
 
 ## Ek C - Ayrıntılı Risk Tablosu {.unnumbered}
