@@ -23,6 +23,7 @@ jobs:
         run: |
           set -euo pipefail
           git clone --depth 1 https://github.com/contiki-ng/contiki-ng /tmp/contiki-ng
+          git -C /tmp/contiki-ng submodule update --init --recursive --depth 1
 
       - name: Build upload files
         shell: bash
