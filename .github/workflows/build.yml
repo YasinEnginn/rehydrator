@@ -1,0 +1,42 @@
+name: Firmware Build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and verify firmware artifacts
+    runs-on: ubuntu-latest
+    container:
+      image: contiker/contiki-ng
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Fetch Contiki-NG
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 https://github.com/contiki-ng/contiki-ng /tmp/contiki-ng
+
+      - name: Build upload files
+        shell: bash
+        run: |
+          set -euo pipefail
+          make CONTIKI=/tmp/contiki-ng TARGET=simplelink BOARD=sensortag/cc1352r1 upload-files
+          make CONTIKI=/tmp/contiki-ng TARGET=simplelink BOARD=sensortag/cc1352r1 new-firmware-broken-upload-files
+
+      - name: Verify layout
+        shell: bash
+        run: bash scripts/verify-layout.sh
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: rehydrator-firmware
+          path: upload/

@@ -1,47 +1,36 @@
-<div align="center">
+# Rehydrator
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=24&duration=3000&pause=800&color=00ADD8&center=true&vCenter=true&width=850&lines=BIL304+HW3+3.+A%C5%9Fama;CC1352R+Ger%C3%A7ekleme;Donan%C4%B1m+Uyarlama;TI+BIM%2FOAD+Yerle%C5%9Fimi" />
+**CC1352R firmware fallback and OAD layout reference for Contiki-NG and TI BIM.**
 
-<h1>BIL304 HW3 - 3. Aşama</h1>
+Rehydrator demonstrates how to place two Contiki-NG firmware images into a
+CC1352R flash layout compatible with TI BIM/OAD:
 
-<p>
-  <img src="https://img.shields.io/badge/Hedef-CC1352R-00ADD8" />
-  <img src="https://img.shields.io/badge/OS-Contiki--NG-success" />
-  <img src="https://img.shields.io/badge/Boot-TI%20BIM%2FOAD-orange" />
-  <img src="https://img.shields.io/badge/Kapsam-Donan%C4%B1m%20Uyarlama-blue" />
-</p>
+- a persistent fallback image
+- a user/update image
+- a broken image scenario for fallback validation
+- linker-script based slot placement
+- ELF/header verification tooling
+- UniFlash flashing guide
 
-<p>
-  <b>CC1352R Gerçekleme ve Donanım Uyarlama Görevi</b>
-</p>
-
-<p>
-  Mevcut BIM korunur | Old firmware fallback 0x30000 | New firmware page 0
-</p>
-
-</div>
-
-**Rehydrator** *(ri-HAY-drey-tır)* adı, reset veya yeniden başlatma sonrasında
-bir düğümün kalıcı state/rol konfigürasyonunu flash'tan okuyup sistemi yeniden
-ayağa kaldırması fikrinden gelir. Bu projede de firmware imajları, mevcut TI BIM
-akışı ve flash yerleşimi korunarak cihazın doğru imajdan güvenilir biçimde
-başlaması hedeflenir.
-
-Bu depo, ödevin yalnızca **3. CC1352R Gerçekleme ve Donanım Uyarlama** kısmı
-için hazırlanmıştır. Amaç, Contiki-NG ile derlenen iki firmware imajını CC1352R
-flash yerleşimine uyarlamak ve mevcut TI BIM/OAD akışıyla çalışabilecek şekilde
-doğrulamaktır.
+| Feature | Status |
+| --- | --- |
+| Target MCU | TI CC1352R |
+| Board | LPSTK/SensorTag CC1352R1 |
+| OS | Contiki-NG |
+| Boot flow | TI BIM / OAD |
+| Fallback image | Supported |
+| Broken image test | Supported |
+| Secure OAD signing | Not implemented |
 
 ## Quick Start
 
-Tek komutla eski fallback imajı ve yeni user/update imajı için yükleme dosyaları
-üretilebilir:
+Build the persistent fallback image and the valid user/update image:
 
 ```sh
 make TARGET=simplelink BOARD=sensortag/cc1352r1 upload-files
 ```
 
-Üretilen dosyalar:
+Generated upload artifacts:
 
 ```text
 upload/old-firmware.hex
@@ -51,222 +40,181 @@ upload/new-firmware.bin
 upload/manifest.txt
 ```
 
-UniFlash ile yükleme yaparken mümkünse `.hex` dosyalarını kullan. HEX formatında
-flash adresleri dosyanın içinde gömülü olduğu için `old-firmware` ve
-`new-firmware` doğru slotlara yerleşir.
-
-Temiz build gerektiğinde:
-
-```sh
-rm -rf build upload
-make TARGET=simplelink BOARD=sensortag/cc1352r1 upload-files
-```
-
-Build sonrasında temel section adreslerini kontrol etmek için:
-
-```sh
-scripts/verify-layout.sh
-```
-
-Bozuk IMGID fallback test imajını üretmek için:
+Build the intentionally broken user image used to validate fallback behavior:
 
 ```sh
 make TARGET=simplelink BOARD=sensortag/cc1352r1 new-firmware-broken-upload-files
 ```
 
-Bu hedef `upload/new-firmware-broken.hex`, `upload/new-firmware-broken.bin` ve
-güncel `upload/manifest.txt` dosyasını üretir.
-
-## Seri Port Logları
-
-Ubuntu üzerinde cihaz loglarını izlemek için `picocom` kullanılabilir. Kurulu
-değilse önce yükle:
+Verify the generated ELF layout and OAD image headers:
 
 ```sh
-sudo apt update
-sudo apt install -y picocom
+scripts/verify-layout.sh
 ```
 
-CC1352R kartı genellikle `/dev/ttyACM0` olarak görünür. Logları düzgün satır
-sonlarıyla okumak için:
+Use `.hex` files with UniFlash when possible. Intel HEX carries flash addresses
+inside the file, so `old-firmware` and `new-firmware` are placed into the
+expected slots without manually entering a base address.
 
-```sh
-picocom -b 115200 --imap lfcrlf /dev/ttyACM0
-```
+## ⚠️ Flashing Safety
 
-`--imap lfcrlf`, cihazdan gelen `LF` satır sonunu terminalde `CRLF` olarak
-gösterir; böylece loglar merdiven gibi kaymadan alt alta yazılır. Çıkmak için
-`Ctrl-A` ardından `Ctrl-X` kullanılabilir.
+Do not erase sector `43` unless you intentionally reprogram BIM + CCFG.
 
-Yetki hatası alınırsa kullanıcıyı `dialout` grubuna ekleyip oturumu yeniden aç:
+- Sector `0-23`: user/update firmware
+- Sector `24-40`: persistent fallback firmware
+- Sector `41`: update metadata
+- Sector `42`: recovery/staging area
+- Sector `43`: BIM + CCFG, critical boot area
 
-```sh
-sudo usermod -aG dialout $USER
-```
+Avoid full chip erase during firmware experiments. A full erase can remove BIM
+or CCFG and leave the board outside the expected boot flow.
 
-## BIM Trace ve Hata Gözlemi
-
-`bim_onchip-trace.hex`, normal `bim_onchip.hex` ile aynı flash bölgesine yazılan
-izleme amaçlı BIM çıktısıdır. Farkı, BIM karar akışı sırasında seri porta ek log
-basmasıdır; böylece özellikle IMGID hatası gibi durumlarda BIM'in neden user
-imajına atlamadığını görmek kolaylaşır.
-
-Beklenen kullanım:
+## Flash Map
 
 ```text
-1. Sector 43 silinir ve bim_onchip-trace.hex yazılır.
-2. Sector 24 - 40 aralığına upload/old-firmware.hex yazılır.
-3. Sector 0 - 23 aralığına upload/new-firmware-broken.hex yazılır.
-4. Reset sonrası BIM bozuk user imajını reddeder ve old-firmware fallback çalışır.
+0x00000000 +----------------------+
+           | User / Update Image  | pages 0 - 23
+0x00030000 +----------------------+
+           | Persistent Fallback  | pages 24 - 40
+0x00052000 +----------------------+
+           | Metadata             | page 41
+0x00054000 +----------------------+
+           | Recovery             | page 42
+0x00056000 +----------------------+
+           | BIM + CCFG           | page 43
+0x00058000 +----------------------+
 ```
 
-IMGID hatalı bozuk imajda beklenen gözlem, trace BIM loglarında user imajının
-reddedilmesi; uygulama tarafında ise `[OLD-FW]` heartbeat loglarının devam
-etmesidir. `new-firmware-broken.c` içindeki uygulama loglarının görünmemesi
-doğru sonuçtur, çünkü BIM o imaja atlamamalıdır.
+| Page / sector | Address range | Region | Firmware role |
+| ---: | ---: | --- | --- |
+| `0-23` | `0x00000000 - 0x0002FFFF` | User image slot | `new-firmware`, `new-firmware-broken` |
+| `24-40` | `0x00030000 - 0x00051FFF` | Persistent fallback slot | `old-firmware` |
+| `41` | `0x00052000 - 0x00053FFF` | Metadata | Reserved |
+| `42` | `0x00054000 - 0x00055FFF` | Recovery | Reserved |
+| `43` | `0x00056000 - 0x00057FFF` | BIM + CCFG | TI BIM boot area |
 
-Sector `43`, BIM + CCFG alanıdır. Bu alan yanlışlıkla silinirse cihaz reset
-sonrası BIM'e giremeyebilir veya CCFG ayarları kaybolabilir. Bu yüzden sector 43
-yalnızca BIM güncelleneceği zaman silinmeli; firmware denemelerinde sadece
-ilgili firmware slotları (`0 - 23` veya `24 - 40`) silinmelidir.
+## Boot Flow
 
-## Doküman Haritası
+```mermaid
+flowchart TD
+    A[Reset] --> B[ROM boot and CCFG settings]
+    B --> C[TI BIM at 0x00056000]
+    C --> D{Valid APPSTACKLIB at page 0?}
+    D -- Yes --> E[new-firmware entry 0x00000100]
+    D -- No --> F{Valid persistent fallback?}
+    F -- Yes --> G[old-firmware entry 0x00030100]
+    F -- No --> H[Boot failure or recovery path]
+```
 
-README kısa tutulmuştur; ayrıntılı teknik açıklamalar `docs/` altındadır.
+The existing BIM is not rewritten by this repository. The firmware linker
+scripts and OAD headers are adapted to the flash layout expected by TI BIM.
 
-| Dosya | İçerik |
-| --- | --- |
-| [docs/flash-layout.md](docs/flash-layout.md) | Flash/RAM yerleşimi, boot akışı, CCFG notu, ikinci firmware stratejisi ve ödev soruları |
-| [docs/build-and-verification.md](docs/build-and-verification.md) | Derleme komutları, upload artifact üretimi, Docker'dan dosya alma, section/header doğrulaması |
-| [docs/bim-onchip-notes.md](docs/bim-onchip-notes.md) | TI BIM projesi, `Debug_unsecure` seçimi, BIM map/symbol adresleri ve çıkan kararlar |
-| [docs/uniflash-guide.md](docs/uniflash-guide.md) | UniFlash ile güvenli yükleme sırası, HEX/BIN farkı ve beklenen LED davranışı |
-| [docs/glossary.md](docs/glossary.md) | BIM, OAD, CCFG, slot, image type, section ve artifact terimleri sözlüğü |
-| [docs/references.md](docs/references.md) | TI, UniFlash, Contiki-NG, GNU araçları, Mermaid ve görsel kaynak bağlantıları |
-| [scripts/verify-layout.sh](scripts/verify-layout.sh) | Build sonrası section adreslerini, OAD header alanlarını ve slot taşmalarını kontrol eden yardımcı script |
+## Test Scenarios
 
-## Kapsam
-
-Yapılanlar:
-
-- `old-firmware`, eski ve ilk yüklenecek persistent fallback imaj olarak
-  `0x00030000` slotuna yerleştirildi.
-- `new-firmware`, yeni firmware/user imaj olarak page 0'a yerleştirildi.
-- Her iki imaj için TI OAD uyumlu image header eklendi.
-- Linker scriptlerde OAD header, reset vector, DMA, stack ve RAM bölgeleri
-  düzenlendi.
-- ELF section ve OAD header içerikleri `readelf` / `objdump` ile doğrulanabilir
-  hale getirildi.
-
-Kapsam dışı:
-
-- BIM kaynak kodunu değiştirmek.
-- Yeni bootloader yazmak.
-- Release/secure OAD imzalama ve CRC paketleme akışını otomatikleştirmek.
-
-## Mimari Özet
-
-Bu çalışmada BIM dosyası değiştirilmez. Firmware tarafındaki linker script, OAD
-header ve flash adresleri mevcut BIM'in arama sırasına göre düzenlenir.
-
-| İmaj | Flash slotu | Header | Entry / Reset Vector | Image type |
-| --- | ---: | ---: | ---: | --- |
-| `new-firmware` | `0x00000000 - 0x0002FFFF` | `0x00000000` | `0x00000100` | `APPSTACKLIB` |
-| `old-firmware` | `0x00030000 - 0x00051FFF` | `0x00030000` | `0x00030100` | `PERSISTENT_APP` |
-| BIM + CCFG | `0x00056000 - 0x00057FFF` | BIM tarafında | `ResetISR = 0x0005653D` | TI BIM |
-
-Mevcut BIM önce page 0'daki user image'ı kontrol eder. Geçerli `new-firmware`
-yoksa persistent fallback slotundaki `old-firmware` imajına geçer.
-
-## Flash Page Haritası
-
-CC1352R flash alanı bu projede `0x00058000` byte kabul edilir. Her flash
-page/sector `0x2000` byte, yani 8 KB boyutundadır. Toplam page sayısı `44`'tür
-ve UniFlash'teki sector numaraları aşağıdaki page numaralarıyla aynıdır.
-
-| Page / sector | Adres aralığı | Boyut | Bölge | Kullanım |
-| ---: | ---: | ---: | --- | --- |
-| `0 - 23` | `0x00000000 - 0x0002FFFF` | `0x30000` / 192 KB | User image slot | `new-firmware` ve `new-firmware-broken`; header `0x00000000`, entry `0x00000100` |
-| `24 - 40` | `0x00030000 - 0x00051FFF` | `0x22000` / 136 KB | Persistent fallback slot | İlk çalışan sağlam imaj olan `old-firmware`; header `0x00030000`, entry `0x00030100` |
-| `41` | `0x00052000 - 0x00053FFF` | `0x2000` / 8 KB | Update metadata | OAD metadata için ayrılmış alan |
-| `42` | `0x00054000 - 0x00055FFF` | `0x2000` / 8 KB | Recovery | Kurtarma/staging için ayrılmış alan |
-| `43` | `0x00056000 - 0x00057FFF` | `0x2000` / 8 KB | BIM + CCFG | TI BIM ve CCFG; yanlış silinirse cihaz boot akışına giremeyebilir |
-
-Pratik yükleme sırası:
-
-| İşlem | UniFlash'te silinecek sector | Yüklenecek dosya |
-| --- | ---: | --- |
-| Eski fallback imajı kur | `24 - 40` | `upload/old-firmware.hex` |
-| Yeni firmware dene | `0 - 23` | `upload/new-firmware.hex` |
-| Bozuk imaj/fallback testi yap | `0 - 23` | `upload/new-firmware-broken.hex` |
-| BIM'i güncelle | `43` | `bim_onchip.hex` veya trace alınacaksa `bim_onchip-trace.hex` |
-
-`0 - 23` user slotu silindiğinde fallback slotu korunur. `24 - 40` silinirse
-sağlam eski imaj kaybolur. `43` ise BIM + CCFG olduğu için yalnızca BIM
-güncelleneceği zaman silinmelidir; full chip erase bu düzeni bozabilir.
-
-## Test Matrisi
-
-| Senaryo | Flash durumu | Beklenen log | Beklenen sonuç |
+| Scenario | Flash state | Expected log | Expected result |
 | --- | --- | --- | --- |
-| Sadece old firmware | BIM + `old-firmware`, user slot boş | `[OLD-FW] heartbeat` | BIM fallback slota atlar, eski imaj çalışır |
-| Old + valid new firmware | BIM + `old-firmware` + `new-firmware` | `[NEW-FW] heartbeat` | BIM page 0 user imajını seçer |
-| Old + broken IMGID firmware | BIM + `old-firmware` + `new-firmware-broken` | `[OLD-FW] heartbeat` | Bozuk user imaj reddedilir, fallback korunur |
-| Trace BIM + broken IMGID | `bim_onchip-trace.hex` + old + broken | BIM reject logları ve `[OLD-FW] heartbeat` | Hata sebebi seri porttan gözlenir |
-| Yanlış sector silme | Sector `43` veya `24 - 40` yanlış silinir | BIM/firmware logu kaybolabilir | BIM/CCFG veya fallback zarar görebilir; tekrar programlama gerekir |
+| Fallback only | BIM + `old-firmware`, empty user slot | `[OLD-FW] heartbeat` | BIM starts the persistent fallback image |
+| Valid update | BIM + `old-firmware` + `new-firmware` | `[NEW-FW] heartbeat` | BIM prefers the page 0 user image |
+| Broken IMGID | BIM + `old-firmware` + `new-firmware-broken` | `[OLD-FW] heartbeat` | BIM rejects the invalid user image and keeps fallback |
+| Trace BIM | `bim/bim_onchip-trace.hex` + old + broken | BIM reject logs and `[OLD-FW] heartbeat` | The rejection reason is visible over serial |
+| Wrong erase | Sector `43` or `24-40` erased accidentally | Logs may disappear | BIM/CCFG or fallback image must be restored |
 
-## Kod Dosyaları
+## Who Is This For?
 
-| Dosya | Görev |
+This project is useful for:
+
+- students learning embedded bootloaders and firmware update flows
+- developers experimenting with TI CC1352R OAD/BIM layouts
+- engineers who want a minimal fallback firmware example
+- researchers testing safe firmware replacement behavior on constrained IoT nodes
+
+## Repository Map
+
+Firmware source files remain in the repository root to match the current
+Contiki-NG example build flow. Documentation and third-party binary artifacts
+are grouped separately.
+
+| Path | Purpose |
 | --- | --- |
-| `old-firmware.c` | Persistent fallback uygulaması; slot bilgisini loglar ve yeşil LED heartbeat üretir. |
-| `new-firmware.c` | User/update firmware uygulaması; sürüm/slot bilgisini loglar ve kırmızı LED heartbeat üretir. |
-| `new-firmware-broken.c` | BIM'in reddetmesi gereken bozuk user imaj senaryosu için güvenlik ağı uygulaması. |
-| `oad_hdr.c` | User imaj için `_imgHdr` OAD image header nesnesini tanımlar. |
-| `oad_hdr_old.c` | Persistent fallback imaj için `_imgHdr` OAD image header nesnesini tanımlar. |
-| `oad_hdr_broken.c` | Geçersiz `BAD-IMG!` IMGID alanıyla fallback test header'ını tanımlar. |
-| `oad_image_header.h` | TI OAD header alanları için sabitleri ve packed struct tanımlarını içerir. |
-| `oad_layout.h` | Flash slot adresleri, entry adresleri ve firmware versiyonlarını merkezi olarak tanımlar. |
-| `new-firmware.ld` | User imaj linker scriptidir; header'ı `0x00000000`, reset vector'ı `0x00000100` adresine yerleştirir. |
-| `old-firmware.ld` | Persistent fallback linker scriptidir; header'ı `0x00030000`, reset vector'ı `0x00030100` adresine yerleştirir. |
-| `Makefile` | Hedef seçimini, OAD header kaynağını ve `.hex` / `.bin` üretimini yönetir. |
-| `scripts/verify-layout.sh` | Section adreslerini, header alanlarını ve slot taşmalarını kontrol eder. |
-| `project-conf.h` | Proje seviyesinde Contiki ayarlarını içerir. |
+| `old-firmware.c` | Persistent fallback application with green LED heartbeat |
+| `new-firmware.c` | Valid user/update application with red LED heartbeat |
+| `new-firmware-broken.c` | Invalid IMGID scenario for fallback validation |
+| `oad_hdr.c` | OAD header for the valid user image |
+| `oad_hdr_old.c` | OAD header for the persistent fallback image |
+| `oad_hdr_broken.c` | OAD header with intentionally invalid `BAD-IMG!` ID |
+| `oad_image_header.h` | Packed TI OAD image header definitions |
+| `oad_layout.h` | Central flash slot, entry point, and version constants |
+| `old-firmware.ld` | Linker script for the persistent fallback slot |
+| `new-firmware.ld` | Linker script for the page 0 user slot |
+| `Makefile` | Contiki-NG build targets and upload artifact generation |
+| `scripts/verify-layout.sh` | ELF section, OAD header, and slot-boundary checks |
+| `bim/` | Reference BIM HEX artifacts and redistribution notice |
+| `docs/en/` | English technical documentation |
+| `docs/tr/` | Turkish technical documentation and coursework notes |
 
-## Repo Hijyeni
+## Documentation
 
-- Generated firmware çıktıları repo içinde tutulmaz; `upload/`, `build/`,
-  `*.hex`, `*.bin`, `*.elf`, `*.out`, `*.map`, `*.o`, `*.d` ignore edilir.
-- Teslim/release için `.hex` ve `.bin` dosyaları GitHub Release eki olarak,
-  yanlarına `sha256sums.txt` eklenerek paylaşılmalıdır.
-- Issue template, security notu, changelog ve GitHub Actions kontrolleri repo
-  içinde bulunur.
+| Topic | English | Turkish |
+| --- | --- | --- |
+| Flash layout | [docs/en/flash-layout.md](docs/en/flash-layout.md) | [docs/tr/flash-layout.md](docs/tr/flash-layout.md) |
+| Build and verification | [docs/en/build-and-verification.md](docs/en/build-and-verification.md) | [docs/tr/build-and-verification.md](docs/tr/build-and-verification.md) |
+| UniFlash guide | [docs/en/uniflash-guide.md](docs/en/uniflash-guide.md) | [docs/tr/uniflash-guide.md](docs/tr/uniflash-guide.md) |
+| Glossary | [docs/en/glossary.md](docs/en/glossary.md) | [docs/tr/glossary.md](docs/tr/glossary.md) |
+| BIM notes | [docs/en/bim-onchip-notes.md](docs/en/bim-onchip-notes.md) | [docs/tr/bim-onchip-notes.md](docs/tr/bim-onchip-notes.md) |
 
-## Beklenen Çıktılar
+The original Turkish report remains under [docs/report/](docs/report/).
 
-| Beklenen çıktı | Nerede? |
-| --- | --- |
-| Flash ve RAM kullanımı | [docs/flash-layout.md](docs/flash-layout.md) |
-| Boot zinciri | [docs/flash-layout.md](docs/flash-layout.md) |
-| CCFG alanının neden kritik olduğu | [docs/flash-layout.md](docs/flash-layout.md) ve [docs/uniflash-guide.md](docs/uniflash-guide.md) |
-| İkinci firmware yerleşim stratejisi | [docs/flash-layout.md](docs/flash-layout.md) |
-| ELF/section doğrulaması | [docs/build-and-verification.md](docs/build-and-verification.md) |
-| Cihaza yüklenecek dosyaların üretimi | [docs/build-and-verification.md](docs/build-and-verification.md) |
-| UniFlash yükleme sırası | [docs/uniflash-guide.md](docs/uniflash-guide.md) |
-| Terimler sözlüğü | [docs/glossary.md](docs/glossary.md) |
+## Firmware Artifacts
 
-## Final Rapor
+Generated firmware files are not committed to the repository. Use `upload/` for
+local test builds and GitHub Releases for distributable artifacts.
 
-Bu deponun BİL 304 dönem çalışması 3. iş parçacığı için hazırlanmış Türkçe
-raporu `docs/report/` dizininde bulunur.
+A release bundle should contain:
 
-- [PDF Rapor](docs/report/report.pdf)
-- [DOCX Rapor](docs/report/report.docx)
-- [Rapor Kaynağı](docs/report/report.qmd)
-- [Teknik Çıktılar](docs/report/outputs/)
-- [Rapor Görselleri](docs/report/figures/)
+```text
+old-firmware.hex
+new-firmware.hex
+new-firmware-broken.hex
+old-firmware.bin
+new-firmware.bin
+new-firmware-broken.bin
+manifest.txt
+sha256sums.txt
+flash-layout.md
+```
 
-## Not
+The release workflow packages validated upload files on version tags and adds
+checksums beside the firmware artifacts.
 
-Debug BIM denemesinde OAD header içindeki `crc32`, `len`, `imgEndAddr` ve segment
-length alanlarının `0xFFFFFFFF` kalması kabul edilebilir. Release veya secure OAD
-akışı için bu alanlar TI OAD Image Tool ile doldurulmalıdır.
+## BIM Binary Notice
+
+`bim/bim_onchip.hex` and `bim/bim_onchip-trace.hex` are reference BIM flashing
+artifacts. They are kept separate from the MIT-licensed project source. Before
+redistributing these files, verify the licensing terms of the corresponding TI
+SimpleLink SDK/BIM source.
+
+## Scope
+
+Implemented:
+
+- page 0 user/update firmware slot
+- persistent fallback firmware slot at `0x00030000`
+- BIM/OAD-compatible image headers
+- linker-script based slot placement
+- generated `.hex` / `.bin` upload files
+- manifest with SHA256, slot, version, and role metadata
+- layout verification script
+- broken IMGID scenario for fallback testing
+
+Out of scope:
+
+- rewriting TI BIM
+- implementing a new bootloader
+- production secure OAD signing
+- automatic CRC/signature packaging with TI OAD Image Tool
+
+## Academic Context
+
+This project was originally developed as part of a BIL304 operating systems
+course assignment. It has been structured as a reusable reference project for
+CC1352R firmware layout, fallback testing, and BIM/OAD experiments.

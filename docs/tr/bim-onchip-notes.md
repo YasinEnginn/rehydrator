@@ -34,7 +34,8 @@ alanlarında `crc32`, `len`, `imgEndAddr` ve segment uzunluklarının debug sena
 | Dosya | Bizim için anlamı |
 | --- | --- |
 | `../bim_onchip/Debug_unsecure/bim_onchip.hex` | Cihaza yazılacak asıl BIM dosyasıdır. Intel HEX formatında olduğu için adresleri dosyanın içinde taşır. UniFlash veya CCS ile doğrudan programlanabilir. |
-| `bim_onchip-trace.hex` | BIM karar akışını seri porta loglayan izleme amaçlı BIM çıktısıdır. Normal firmware testlerinde şart değildir; IMGID reddi ve fallback kararını görmek için kullanılır. |
+| `bim/bim_onchip.hex` | Bu repoda tutulan referans BIM flashing artifact'idir; lisans notu için `bim/README.md` dosyasına bakılmalıdır. |
+| `bim/bim_onchip-trace.hex` | BIM karar akışını seri porta loglayan izleme amaçlı BIM çıktısıdır. Normal firmware testlerinde şart değildir; IMGID reddi ve fallback kararını görmek için kullanılır. |
 | `../bim_onchip/Debug_unsecure/bim_onchip.map` | BIM'in flash/RAM yerleşimini doğruladığımız ana rapordur. `FLASH_BIM`, `FLASH_CCFG`, entry point, `.resetVecs`, `.text` ve `.ccfg` adresleri buradan okunur. |
 | `../bim_onchip/Debug_unsecure/bim_onchip_linkInfo.xml` | Linker bilgisinin XML karşılığıdır. Otomatik kontrol veya ayrıntılı section analizi gerektiğinde kullanılır. README'deki adreslerin `map` ile aynı olduğunu buradan da doğrulayabiliriz. |
 | `../bim_onchip/Debug_unsecure/bim_onchip.out` | Debug/ELF çıktısıdır. CCS ile debug yapılacaksa veya sembol tablosu incelenecekse işe yarar; cihaza normal yükleme için `.hex` tercih edilir. |
@@ -54,7 +55,7 @@ imajı, yanlış IMGID veya fallback seçimi cihaz üzerinde doğrudan gözleneb
 Bozuk IMGID senaryosunda beklenen akış:
 
 ```text
-1. bim_onchip-trace.hex sector 43'e yazılır.
+1. bim/bim_onchip-trace.hex sector 43'e yazılır.
 2. old-firmware.hex persistent fallback slotuna yazılır.
 3. new-firmware-broken.hex user slotuna yazılır.
 4. Reset sonrası BIM user imajını reddeder.
