@@ -34,11 +34,12 @@ alanlarında `crc32`, `len`, `imgEndAddr` ve segment uzunluklarının debug sena
 | Dosya | Bizim için anlamı |
 | --- | --- |
 | `../bim_onchip/Debug_unsecure/bim_onchip.hex` | Cihaza yazılacak asıl BIM dosyasıdır. Intel HEX formatında olduğu için adresleri dosyanın içinde taşır. UniFlash veya CCS ile doğrudan programlanabilir. |
-| `bim_onchip-trace.hex` | BIM karar akışını seri porta loglayan izleme amaçlı BIM çıktısıdır. Normal firmware testlerinde şart değildir; IMGID reddi ve fallback kararını görmek için kullanılır. |
+| `bim/bim_onchip.hex` | Bu repoda tutulan referans BIM flashing artifact'idir; lisans notu için `bim/README.md` dosyasına bakılmalıdır. |
+| `bim/bim_onchip-trace.hex` | BIM karar akışını seri porta loglayan izleme amaçlı BIM çıktısıdır. Normal firmware testlerinde şart değildir; IMGID reddi ve fallback kararını görmek için kullanılır. |
 | `../bim_onchip/Debug_unsecure/bim_onchip.map` | BIM'in flash/RAM yerleşimini doğruladığımız ana rapordur. `FLASH_BIM`, `FLASH_CCFG`, entry point, `.resetVecs`, `.text` ve `.ccfg` adresleri buradan okunur. |
 | `../bim_onchip/Debug_unsecure/bim_onchip_linkInfo.xml` | Linker bilgisinin XML karşılığıdır. Otomatik kontrol veya ayrıntılı section analizi gerektiğinde kullanılır. README'deki adreslerin `map` ile aynı olduğunu buradan da doğrulayabiliriz. |
 | `../bim_onchip/Debug_unsecure/bim_onchip.out` | Debug/ELF çıktısıdır. CCS ile debug yapılacaksa veya sembol tablosu incelenecekse işe yarar; cihaza normal yükleme için `.hex` tercih edilir. |
-| `../bim_onchip/bim_cc26x2_cc13x2.cmd` | BIM'in linker scriptidir. BIM'in neden son flash page'e, CCFG'nin neden en sona yerleştiğini gösterir. `rehydrator/oad_layout.h`, `old-firmware.ld` ve `new-firmware.ld` bu yerleşime göre ayarlanmıştır. |
+| `../bim_onchip/bim_cc26x2_cc13x2.cmd` | BIM'in linker scriptidir. BIM'in neden son flash page'e, CCFG'nin neden en sona yerleştiğini gösterir. `include/oad_layout.h`, `linker/old-firmware.ld` ve `linker/new-firmware.ld` bu yerleşime göre ayarlanmıştır. |
 | `../bim_onchip/README.md` | TI BIM projesinin kullanım notlarıdır. On-chip OAD akışı, `Debug_unsecure` / `Release_unsecure` farkı ve persistent/user image mantığı burada özetlenir. |
 | `../bim_onchip/.project`, `.cproject`, `.ccsproject` | CCS'in projeyi tanıması için gereken proje metadata dosyalarıdır. BIM'i CCS'e import ederken bu dosyalar klasörde kalmalıdır. |
 | `../bim_onchip/targetConfigs/CC1352R1F3.ccxml` | CCS debug/programlama oturumu için hedef cihaz dosyasıdır. Kart CCS üzerinden bağlanacaksa kullanılır. |
@@ -54,14 +55,14 @@ imajı, yanlış IMGID veya fallback seçimi cihaz üzerinde doğrudan gözleneb
 Bozuk IMGID senaryosunda beklenen akış:
 
 ```text
-1. bim_onchip-trace.hex sector 43'e yazılır.
+1. bim/bim_onchip-trace.hex sector 43'e yazılır.
 2. old-firmware.hex persistent fallback slotuna yazılır.
 3. new-firmware-broken.hex user slotuna yazılır.
 4. Reset sonrası BIM user imajını reddeder.
 5. old-firmware heartbeat logları görünür.
 ```
 
-`new-firmware-broken.c` içindeki logların görünmesi hata kabul edilir; çünkü
+`src/new-firmware-broken.c` içindeki logların görünmesi hata kabul edilir; çünkü
 BIM'in `BAD-IMG!` header'lı imaja hiç atlamaması gerekir. Trace BIM sadece
 gözlem için kullanılmalıdır. Sector 43, CCFG alanını da içerdiği için sadece BIM
 güncelleneceği zaman silinmelidir.

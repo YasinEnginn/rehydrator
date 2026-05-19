@@ -12,19 +12,19 @@ derlenmelidir. `Makefile` bu yüzden aynı anda hem `old-firmware` hem de
 Eski/persistent fallback imaj:
 
 ```sh
-make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=old-firmware.ld old-firmware
+make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=linker/old-firmware.ld old-firmware
 ```
 
 Yeni/user update imaj:
 
 ```sh
-make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=new-firmware.ld new-firmware
+make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=linker/new-firmware.ld new-firmware
 ```
 
 Bozuk IMGID fallback test imajı:
 
 ```sh
-make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=new-firmware.ld new-firmware-broken
+make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=linker/new-firmware.ld new-firmware-broken
 ```
 
 `CONTIKI ?= ../..` değeri, bu klasörün Contiki-NG kaynak ağacına göre
@@ -42,8 +42,8 @@ make TARGET=simplelink BOARD=sensortag/cc1352r1 upload-files
 
 Bu komut sırasıyla şunları yapar:
 
-1. `old-firmware` imajını `old-firmware.ld` ile derler.
-2. `new-firmware` imajını `new-firmware.ld` ile derler.
+1. `old-firmware` imajını `linker/old-firmware.ld` ile derler.
+2. `new-firmware` imajını `linker/new-firmware.ld` ile derler.
 3. Her iki ELF çıktısını `arm-none-eabi-objcopy` ile `.hex` ve `.bin` formatına çevirir.
 4. Dosyaları `upload/` klasörüne koyar.
 5. `upload/manifest.txt` içinde dosya hash'lerini, build zamanını, git commit'ini
@@ -213,8 +213,8 @@ flowchart TD
     A[make komutu] --> B{Hedef hangisi?}
     B -- old-firmware --> C[PROJECT_SOURCEFILES += oad_hdr_old.c]
     B -- new-firmware --> D[PROJECT_SOURCEFILES += oad_hdr.c]
-    C --> E[LDSCRIPT = old-firmware.ld]
-    D --> F[LDSCRIPT = new-firmware.ld]
+    C --> E[LDSCRIPT = linker/old-firmware.ld]
+    D --> F[LDSCRIPT = linker/new-firmware.ld]
     E --> G[Contiki kaynakları ve uygulama C dosyaları derlenir]
     F --> G
     G --> H[Linker script section adreslerini uygular]
@@ -231,7 +231,7 @@ flowchart TD
 Kısaca:
 
 1. `Makefile`, verilen hedefe bakar.
-2. Hedef `old-firmware` ise `oad_hdr_old.c`, hedef `new-firmware` ise `oad_hdr.c` derlemeye eklenir.
+2. Hedef `old-firmware` ise `src/oad_hdr_old.c`, hedef `new-firmware` ise `src/oad_hdr.c` derlemeye eklenir.
 3. `LDSCRIPT` ile seçilen linker script flash başlangıç adreslerini belirler.
 4. C dosyaları object dosyalarına çevrilir.
 5. Link aşamasında `.image_header`, `.resetVecs`, `.text`, `.data`, `.bss`, `.stack` ve DMA alanları doğru adreslere yerleştirilir.

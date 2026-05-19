@@ -17,7 +17,8 @@ https://www.ti.com/tool/UNIFLASH
 | Dosya | Kaynak | Not |
 | --- | --- | --- |
 | `../bim_onchip/Debug_unsecure/bim_onchip.hex` | TI BIM projesi | BIM ve CCFG alanını içerir. |
-| `bim_onchip-trace.hex` | Trace BIM çıktısı | IMGID/fallback kararlarını seri porttan görmek için normal BIM yerine yazılabilir. |
+| `bim/bim_onchip.hex` | Bu repodaki referans BIM çıktısı | BIM ve CCFG alanını içerir; lisans notu için `bim/README.md` dosyasına bakılmalıdır. |
+| `bim/bim_onchip-trace.hex` | Trace BIM çıktısı | IMGID/fallback kararlarını seri porttan görmek için normal BIM yerine yazılabilir. |
 | `upload/old-firmware.hex` | Bu projenin `upload-files` hedefi | Eski ve ilk çalıştırılacak persistent fallback firmware imajıdır. |
 | `upload/new-firmware.hex` | Bu projenin `upload-files` hedefi | Yeni user/update firmware imajıdır. |
 | `upload/new-firmware-broken.hex` | Bu projenin `new-firmware-broken-upload-files` hedefi | Geçersiz IMGID ile fallback davranışını test eder. |
@@ -67,7 +68,7 @@ make TARGET=simplelink BOARD=sensortag/cc1352r1 upload-files
 5. İlk olarak BIM dosyasını yükle:
 
 ```text
-../bim_onchip/Debug_unsecure/bim_onchip.hex
+bim/bim_onchip.hex
 ```
 
 Bu dosya BIM'i `0x00056000` bölgesine, CCFG bilgisini de flash'ın son kısmına
@@ -110,7 +111,7 @@ new-firmware çalışırsa kırmızı LED heartbeat
 Önerilen UniFlash sırası kısaca şöyledir:
 
 ```text
-1. bim_onchip.hex
+1. bim/bim_onchip.hex
 2. upload/old-firmware.hex
 3. Reset -> old-firmware
 4. upload/new-firmware.hex
@@ -127,7 +128,7 @@ Fallback davranışını görmek için valid `new-firmware.hex` yerine bozuk tes
 yazılır:
 
 ```text
-1. bim_onchip-trace.hex
+1. bim/bim_onchip-trace.hex
 2. upload/old-firmware.hex
 3. upload/new-firmware-broken.hex
 4. Reset -> BIM user imajını reddeder, old-firmware çalışır

@@ -25,7 +25,7 @@ jobs:
 
           forbidden="$(git ls-files \
             | grep -E '(^upload/|^build/|^Debug/|(^|/)[^/]+\.(hex|bin|elf|out|map|lst|o|d)$)' \
-            | grep -Ev '^(bim_onchip|bim_onchip-trace)\.hex$' || true)"
+            | grep -Ev '^bim/(bim_onchip|bim_onchip-trace)\.hex$' || true)"
           if [ -n "$forbidden" ]; then
             echo "Generated artifacts should not be committed:"
             echo "$forbidden"
@@ -89,13 +89,13 @@ jobs:
           #endif
           EOF
 
-          gcc -std=c99 -fsyntax-only -Wall -Wextra -I.ci-stubs -I. \
-            old-firmware.c \
-            new-firmware.c \
-            new-firmware-broken.c \
-            oad_hdr.c \
-            oad_hdr_old.c \
-            oad_hdr_broken.c
+          gcc -std=c99 -fsyntax-only -Wall -Wextra -I.ci-stubs -Iinclude \
+            src/old-firmware.c \
+            src/new-firmware.c \
+            src/new-firmware-broken.c \
+            src/oad_hdr.c \
+            src/oad_hdr_old.c \
+            src/oad_hdr_broken.c
 
       - name: Check helper scripts
         shell: bash

@@ -1,4 +1,7 @@
 CONTIKI_PROJECT = old-firmware new-firmware new-firmware-broken
+PROJECTDIRS += src include
+CFLAGS += -DPROJECT_CONF_PATH=\"project-conf.h\"
+
 FIRMWARE_GOALS = $(filter old-firmware new-firmware new-firmware-broken,$(MAKECMDGOALS))
 
 ifneq ($(filter old-firmware,$(FIRMWARE_GOALS)),)
@@ -21,9 +24,9 @@ endif
 
 all:
 	@echo "Build one OAD image at a time:"
-	@echo "  make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=old-firmware.ld old-firmware"
-	@echo "  make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=new-firmware.ld new-firmware"
-	@echo "  make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=new-firmware.ld new-firmware-broken"
+	@echo "  make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=linker/old-firmware.ld old-firmware"
+	@echo "  make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=linker/new-firmware.ld new-firmware"
+	@echo "  make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=linker/new-firmware.ld new-firmware-broken"
 	@echo "Create device upload files:"
 	@echo "  make TARGET=simplelink BOARD=sensortag/cc1352r1 upload-files"
 	@echo "  make TARGET=simplelink BOARD=sensortag/cc1352r1 new-firmware-broken-upload-files"
@@ -47,7 +50,7 @@ upload-files: old-firmware-upload-files new-firmware-upload-files
 	$(MAKE) TARGET=$(TARGET) BOARD=$(BOARD) UPLOAD_DIR=$(UPLOAD_DIR) upload-manifest
 
 new-firmware-upload-files:
-	$(MAKE) TARGET=$(TARGET) BOARD=$(BOARD) LDSCRIPT=new-firmware.ld new-firmware
+	$(MAKE) TARGET=$(TARGET) BOARD=$(BOARD) LDSCRIPT=linker/new-firmware.ld new-firmware
 	$(MKDIR_P) $(UPLOAD_DIR)
 	@elf="$$(find "$(UPLOAD_BUILD_ROOT)" -type f -name "new-firmware.$(TARGET)" | head -n 1)"; \
 	if [ -z "$$elf" ]; then \
@@ -60,7 +63,7 @@ new-firmware-upload-files:
 	echo "Created $(UPLOAD_DIR)/new-firmware.hex and $(UPLOAD_DIR)/new-firmware.bin"
 
 new-firmware-broken-upload-files:
-	$(MAKE) TARGET=$(TARGET) BOARD=$(BOARD) LDSCRIPT=new-firmware.ld new-firmware-broken
+	$(MAKE) TARGET=$(TARGET) BOARD=$(BOARD) LDSCRIPT=linker/new-firmware.ld new-firmware-broken
 	$(MKDIR_P) $(UPLOAD_DIR)
 	@elf="$$(find "$(UPLOAD_BUILD_ROOT)" -type f -name "new-firmware-broken.$(TARGET)" | head -n 1)"; \
 	if [ -z "$$elf" ]; then \
@@ -74,7 +77,7 @@ new-firmware-broken-upload-files:
 	$(MAKE) TARGET=$(TARGET) BOARD=$(BOARD) UPLOAD_DIR=$(UPLOAD_DIR) upload-manifest
 
 old-firmware-upload-files:
-	$(MAKE) TARGET=$(TARGET) BOARD=$(BOARD) LDSCRIPT=old-firmware.ld old-firmware
+	$(MAKE) TARGET=$(TARGET) BOARD=$(BOARD) LDSCRIPT=linker/old-firmware.ld old-firmware
 	$(MKDIR_P) $(UPLOAD_DIR)
 	@elf="$$(find "$(UPLOAD_BUILD_ROOT)" -type f -name "old-firmware.$(TARGET)" | head -n 1)"; \
 	if [ -z "$$elf" ]; then \
@@ -118,9 +121,9 @@ upload-manifest:
 # separately. Each linker script reserves 0x100 bytes for the TI OAD header
 # and places reset vectors at the prgEntry address used by the BIM header.
 #
-# make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=old-firmware.ld old-firmware
-# make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=new-firmware.ld new-firmware
-# make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=new-firmware.ld new-firmware-broken
+# make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=linker/old-firmware.ld old-firmware
+# make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=linker/new-firmware.ld new-firmware
+# make TARGET=simplelink BOARD=sensortag/cc1352r1 LDSCRIPT=linker/new-firmware.ld new-firmware-broken
 # make TARGET=simplelink BOARD=sensortag/cc1352r1 upload-files
 # make TARGET=simplelink BOARD=sensortag/cc1352r1 new-firmware-broken-upload-files
 include $(CONTIKI)/Makefile.include

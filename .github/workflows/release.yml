@@ -1,0 +1,97 @@
+name: Firmware Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    name: Package firmware release
+    runs-on: ubuntu-latest
+    container:
+      image: contiker/contiki-ng
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Fetch Contiki-NG
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 https://github.com/contiki-ng/contiki-ng /tmp/contiki-ng
+          git -C /tmp/contiki-ng submodule update --init --recursive --depth 1
+
+      - name: Build and verify firmware
+        shell: bash
+        run: |
+          set -euo pipefail
+          make CONTIKI=/tmp/contiki-ng TARGET=simplelink BOARD=sensortag/cc1352r1 upload-files
+          make CONTIKI=/tmp/contiki-ng TARGET=simplelink BOARD=sensortag/cc1352r1 new-firmware-broken-upload-files
+          bash scripts/verify-layout.sh
+
+      - name: Create release bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME}"
+          bundle="dist/rehydrator-${version}"
+          mkdir -p "$bundle"
+
+          cp upload/*.hex upload/*.bin upload/manifest.txt "$bundle/"
+          cp docs/en/flash-layout.md "$bundle/flash-layout.md"
+
+          (
+            cd "$bundle"
+            sha256sum *.hex *.bin manifest.txt flash-layout.md > sha256sums.txt
+          )
+
+          cat > "$bundle/RELEASE-NOTES.md" <<EOF
+          ## Rehydrator ${version}
+
+          This release contains validated CC1352R firmware artifacts for testing
+          TI BIM/OAD fallback behavior with Contiki-NG.
+
+          ### Included scenarios
+
+          - Persistent fallback firmware
+          - Valid user/update firmware
+          - Invalid IMGID firmware for fallback testing
+
+          ### Safety note
+
+          Avoid full chip erase unless you intentionally reprogram BIM and CCFG.
+          EOF
+
+      - name: Upload release bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: rehydrator-release
+          path: dist/
+
+  release:
+    name: Publish GitHub release
+    runs-on: ubuntu-latest
+    needs: package
+
+    steps:
+      - name: Download release bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: rehydrator-release
+          path: dist
+
+      - name: Publish GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          bundle="dist/rehydrator-${GITHUB_REF_NAME}"
+          gh release create "$GITHUB_REF_NAME" "$bundle"/* \
+            --title "Rehydrator ${GITHUB_REF_NAME}" \
+            --notes-file "$bundle/RELEASE-NOTES.md"

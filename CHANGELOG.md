@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+- Repositioned the repository as a CC1352R firmware fallback and OAD layout reference project.
+- Moved firmware sources, headers, and linker scripts under `src/`, `include/`, and `linker/`.
+- Reworked the main README in English and moved Turkish technical notes under `docs/tr/`.
+- Added English technical notes under `docs/en/`.
+- Moved BIM HEX artifacts under `bim/` with a third-party binary redistribution notice.
+- Added firmware build and release packaging GitHub Actions workflows.
 - Expanded references with official TI, Contiki-NG, GNU, Mermaid, and visual documentation sources.
 - Added a glossary document for full terminology coverage.
 - Split detailed README content into focused documents under `docs/`.
