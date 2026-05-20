@@ -1,4 +1,4 @@
-<div align="center">
+# Rehydrator
 
 <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=24&duration=3000&pause=800&color=00ADD8&center=true&vCenter=true&width=750&lines=CC1352R+Firmware+Fallback;Contiki-NG+%2B+TI+BIM;OAD+Flash+Layout;Safe+Firmware+Update+Testing" alt="Rehydrator typing banner" />
 
