@@ -1,36 +1,104 @@
 # Rehydrator
 
-**CC1352R firmware fallback and OAD layout reference for Contiki-NG and TI BIM.**
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=24&duration=3000&pause=800&color=00ADD8&center=true&vCenter=true&width=750&lines=CC1352R+Firmware+Fallback;Contiki-NG+%2B+TI+BIM;OAD+Flash+Layout;Safe+Firmware+Update+Testing" alt="Rehydrator typing banner" />
 
-Rehydrator demonstrates how to place two Contiki-NG firmware images into a
-CC1352R flash layout compatible with TI BIM/OAD:
+<h1>Rehydrator</h1>
 
-- a persistent fallback image
-- a user/update image
-- a broken image scenario for fallback validation
-- linker-script based slot placement
-- ELF/header verification tooling
-- UniFlash flashing guide
+<p>
+  <img src="https://img.shields.io/badge/Target-TI%20CC1352R-CC0000?logo=texasinstruments&logoColor=white" alt="TI CC1352R" />
+  <img src="https://img.shields.io/badge/OS-Contiki--NG-00ADD8" alt="Contiki-NG" />
+  <img src="https://img.shields.io/badge/Boot-TI%20BIM%20%2F%20OAD-orange" alt="TI BIM OAD" />
+  <img src="https://img.shields.io/badge/Board-LPSTK%20%2F%20SensorTag-blue" alt="Board" />
+  <img src="https://img.shields.io/badge/Status-Completed-8A2BE2" alt="Status" />
+</p>
 
-| Feature | Status |
+<p>
+  <b>Rehydrator</b> is a compact reference project for building Contiki-NG
+  firmware images for TI CC1352R boards and placing them into a TI BIM/OAD
+  compatible flash layout.
+</p>
+
+<p>
+  Persistent fallback slot | User/update slot | Broken image test |
+  Linker-script based placement | UniFlash programming
+</p>
+
+<p>
+  <a href="#setup">Setup</a> |
+  <a href="#quick-start">Quick Start</a> |
+  <a href="#flashing">Flashing</a> |
+  <a href="#monitor">Monitor</a> |
+  <a href="#documentation">Documentation</a>
+</p>
+
+</div>
+
+## Overview
+
+This repository demonstrates how to place multiple firmware images in the same
+CC1352R flash memory while keeping a persistent fallback image available.
+
+| Image | Flash region | Purpose |
+| --- | ---: | --- |
+| `old-firmware` | `0x00030000` | Persistent fallback firmware |
+| `new-firmware` | `0x00000000` | Valid user/update firmware |
+| `new-firmware-broken` | `0x00000000` | Invalid IMGID image for fallback testing |
+
+After reset, TI BIM first checks the user image at page 0. If it is valid,
+`new-firmware` runs. If it is invalid, BIM falls back to `old-firmware`.
+
+## Setup
+
+Linux or WSL is recommended. On Windows, WSL Ubuntu is the most practical option
+for the build and verification scripts.
+
+### 1. Install required tools
+
+Ubuntu/WSL:
+
+```sh
+sudo apt update
+sudo apt install -y git make python3 gcc-arm-none-eabi binutils-arm-none-eabi picocom
+```
+
+Install TI UniFlash for programming the board:
+
+```text
+https://www.ti.com/tool/UNIFLASH
+```
+
+### 2. Download Contiki-NG
+
+```sh
+git clone --recursive https://github.com/contiki-ng/contiki-ng.git
+```
+
+If this project is placed under `contiki-ng/examples/rehydrator`, the default
+`CONTIKI ?= ../..` value in the Makefile works directly.
+
+If the project is stored elsewhere, pass the Contiki-NG path explicitly:
+
+```sh
+make CONTIKI=/path/to/contiki-ng TARGET=simplelink BOARD=sensortag/cc1352r1 upload-files
+```
+
+### 3. Hardware requirements
+
+| Component | Note |
 | --- | --- |
-| Target MCU | TI CC1352R |
-| Board | LPSTK/SensorTag CC1352R1 |
-| OS | Contiki-NG |
-| Boot flow | TI BIM / OAD |
-| Fallback image | Supported |
-| Broken image test | Supported |
-| Secure OAD signing | Not implemented |
+| TI CC1352R-based LPSTK/SensorTag board | Target board: `sensortag/cc1352r1` |
+| XDS110 or compatible debugger | Used by UniFlash for programming |
+| USB serial connection | Used for runtime logs |
 
 ## Quick Start
 
-Build the persistent fallback image and the valid user/update image:
+Build the fallback and valid update images:
 
 ```sh
 make TARGET=simplelink BOARD=sensortag/cc1352r1 upload-files
 ```
 
-Generated upload artifacts:
+Generated core artifacts:
 
 ```text
 upload/old-firmware.hex
@@ -40,34 +108,69 @@ upload/new-firmware.bin
 upload/manifest.txt
 ```
 
-Build the intentionally broken user image used to validate fallback behavior:
+Build the intentionally broken image used for fallback testing:
 
 ```sh
 make TARGET=simplelink BOARD=sensortag/cc1352r1 new-firmware-broken-upload-files
 ```
 
-Verify the generated ELF layout and OAD image headers:
+Verify the ELF layout and OAD image headers:
 
 ```sh
 scripts/verify-layout.sh
 ```
 
-Use `.hex` files with UniFlash when possible. Intel HEX carries flash addresses
-inside the file, so `old-firmware` and `new-firmware` are placed into the
-expected slots without manually entering a base address.
+## Flashing
 
-## ⚠️ Flashing Safety
+Recommended normal test order:
 
-Do not erase sector `43` unless you intentionally reprogram BIM + CCFG.
+```text
+1. bim/bim_onchip.hex
+2. upload/old-firmware.hex
+3. Reset -> old-firmware runs
+4. upload/new-firmware.hex
+5. Reset -> new-firmware runs
+```
 
-- Sector `0-23`: user/update firmware
-- Sector `24-40`: persistent fallback firmware
-- Sector `41`: update metadata
-- Sector `42`: recovery/staging area
-- Sector `43`: BIM + CCFG, critical boot area
+Fallback test order:
 
-Avoid full chip erase during firmware experiments. A full erase can remove BIM
-or CCFG and leave the board outside the expected boot flow.
+```text
+1. bim/bim_onchip-trace.hex
+2. upload/old-firmware.hex
+3. upload/new-firmware-broken.hex
+4. Reset -> BIM rejects the user image and runs old-firmware
+```
+
+Use `.hex` files with UniFlash when possible. HEX files include address records,
+which reduces the risk of programming an image at the wrong base address.
+
+> [!CAUTION]
+> Do not perform a full chip erase. Sector `43` contains BIM + CCFG and should
+> only be erased when you intentionally reprogram BIM.
+
+## Monitor
+
+Monitor board logs with:
+
+```sh
+picocom -b 115200 --imap lfcrlf /dev/ttyACM0
+```
+
+Expected application logs:
+
+```text
+[OLD-FW] heartbeat
+[NEW-FW] heartbeat
+```
+
+The serial device name may differ by system. Check `/dev/ttyACM1` or
+`/dev/ttyUSB0` if needed.
+
+If serial access is denied, add the current user to the `dialout` group:
+
+```sh
+sudo usermod -aG dialout $USER
+```
 
 ## Flash Map
 
@@ -85,73 +188,25 @@ or CCFG and leave the board outside the expected boot flow.
 0x00058000 +----------------------+
 ```
 
-| Page / sector | Address range | Region | Firmware role |
-| ---: | ---: | --- | --- |
-| `0-23` | `0x00000000 - 0x0002FFFF` | User image slot | `new-firmware`, `new-firmware-broken` |
-| `24-40` | `0x00030000 - 0x00051FFF` | Persistent fallback slot | `old-firmware` |
-| `41` | `0x00052000 - 0x00053FFF` | Metadata | Reserved |
-| `42` | `0x00054000 - 0x00055FFF` | Recovery | Reserved |
-| `43` | `0x00056000 - 0x00057FFF` | BIM + CCFG | TI BIM boot area |
-
-## Boot Flow
-
-```mermaid
-flowchart TD
-    A[Reset] --> B[ROM boot and CCFG settings]
-    B --> C[TI BIM at 0x00056000]
-    C --> D{Valid APPSTACKLIB at page 0?}
-    D -- Yes --> E[new-firmware entry 0x00000100]
-    D -- No --> F{Valid persistent fallback?}
-    F -- Yes --> G[old-firmware entry 0x00030100]
-    F -- No --> H[Boot failure or recovery path]
-```
-
-The existing BIM is not rewritten by this repository. The firmware linker
-scripts and OAD headers are adapted to the flash layout expected by TI BIM.
-
 ## Test Scenarios
 
-| Scenario | Flash state | Expected log | Expected result |
-| --- | --- | --- | --- |
-| Fallback only | BIM + `old-firmware`, empty user slot | `[OLD-FW] heartbeat` | BIM starts the persistent fallback image |
-| Valid update | BIM + `old-firmware` + `new-firmware` | `[NEW-FW] heartbeat` | BIM prefers the page 0 user image |
-| Broken IMGID | BIM + `old-firmware` + `new-firmware-broken` | `[OLD-FW] heartbeat` | BIM rejects the invalid user image and keeps fallback |
-| Trace BIM | `bim/bim_onchip-trace.hex` + old + broken | BIM reject logs and `[OLD-FW] heartbeat` | The rejection reason is visible over serial |
-| Wrong erase | Sector `43` or `24-40` erased accidentally | Logs may disappear | BIM/CCFG or fallback image must be restored |
+| Scenario | Programmed images | Expected result |
+| --- | --- | --- |
+| Fallback only | BIM + `old-firmware` | `[OLD-FW] heartbeat` |
+| Valid update | BIM + `old-firmware` + `new-firmware` | `[NEW-FW] heartbeat` |
+| Broken IMGID | Trace BIM + `old-firmware` + `new-firmware-broken` | BIM rejects the broken image, `[OLD-FW] heartbeat` |
 
-## Who Is This For?
+## Project Structure
 
-This project is useful for:
-
-- students learning embedded bootloaders and firmware update flows
-- developers experimenting with TI CC1352R OAD/BIM layouts
-- engineers who want a minimal fallback firmware example
-- researchers testing safe firmware replacement behavior on constrained IoT nodes
-
-## Repository Map
-
-Application sources, OAD header sources, public headers, linker scripts,
-documentation, and third-party binary artifacts are grouped into dedicated
-directories while the top-level `Makefile` remains the build entry point.
-
-| Path | Purpose |
+| Path | Description |
 | --- | --- |
-| `src/old-firmware.c` | Persistent fallback application with green LED heartbeat |
-| `src/new-firmware.c` | Valid user/update application with red LED heartbeat |
-| `src/new-firmware-broken.c` | Invalid IMGID scenario for fallback validation |
-| `src/oad_hdr.c` | OAD header for the valid user image |
-| `src/oad_hdr_old.c` | OAD header for the persistent fallback image |
-| `src/oad_hdr_broken.c` | OAD header with intentionally invalid `BAD-IMG!` ID |
-| `include/oad_image_header.h` | Packed TI OAD image header definitions |
-| `include/oad_layout.h` | Central flash slot, entry point, and version constants |
-| `include/project-conf.h` | Project-level Contiki-NG configuration |
-| `linker/old-firmware.ld` | Linker script for the persistent fallback slot |
-| `linker/new-firmware.ld` | Linker script for the page 0 user slot |
-| `Makefile` | Contiki-NG build targets and upload artifact generation |
-| `scripts/verify-layout.sh` | ELF section, OAD header, and slot-boundary checks |
-| `bim/` | Reference BIM HEX artifacts and redistribution notice |
-| `docs/en/` | English technical documentation |
-| `docs/tr/` | Turkish technical documentation and coursework notes |
+| `src/` | Firmware sources and OAD header implementations |
+| `include/` | OAD header, flash layout, and project configuration |
+| `linker/` | Linker scripts for the user and fallback slots |
+| `scripts/verify-layout.sh` | Post-build layout verification helper |
+| `bim/` | Reference BIM HEX files and license notice |
+| `docs/` | Detailed technical documentation and report files |
+| `Makefile` | Main build and upload artifact entry point |
 
 ## Documentation
 
@@ -160,62 +215,18 @@ directories while the top-level `Makefile` remains the build entry point.
 | Flash layout | [docs/en/flash-layout.md](docs/en/flash-layout.md) | [docs/tr/flash-layout.md](docs/tr/flash-layout.md) |
 | Build and verification | [docs/en/build-and-verification.md](docs/en/build-and-verification.md) | [docs/tr/build-and-verification.md](docs/tr/build-and-verification.md) |
 | UniFlash guide | [docs/en/uniflash-guide.md](docs/en/uniflash-guide.md) | [docs/tr/uniflash-guide.md](docs/tr/uniflash-guide.md) |
-| Glossary | [docs/en/glossary.md](docs/en/glossary.md) | [docs/tr/glossary.md](docs/tr/glossary.md) |
 | BIM notes | [docs/en/bim-onchip-notes.md](docs/en/bim-onchip-notes.md) | [docs/tr/bim-onchip-notes.md](docs/tr/bim-onchip-notes.md) |
+| Glossary | [docs/en/glossary.md](docs/en/glossary.md) | [docs/tr/glossary.md](docs/tr/glossary.md) |
 
-The original Turkish report remains under [docs/report/](docs/report/).
+## Notes
 
-## Firmware Artifacts
-
-Generated firmware files are not committed to the repository. Use `upload/` for
-local test builds and GitHub Releases for distributable artifacts.
-
-A release bundle should contain:
-
-```text
-old-firmware.hex
-new-firmware.hex
-new-firmware-broken.hex
-old-firmware.bin
-new-firmware.bin
-new-firmware-broken.bin
-manifest.txt
-sha256sums.txt
-flash-layout.md
-```
-
-The release workflow packages validated upload files on version tags and adds
-checksums beside the firmware artifacts.
-
-## BIM Binary Notice
-
-`bim/bim_onchip.hex` and `bim/bim_onchip-trace.hex` are reference BIM flashing
-artifacts. They are kept separate from the MIT-licensed project source. Before
-redistributing these files, verify the licensing terms of the corresponding TI
+`bim/bim_onchip.hex` and `bim/bim_onchip-trace.hex` are reference BIM artifacts.
+Before redistributing them, check the license terms of the corresponding TI
 SimpleLink SDK/BIM source.
 
-## Scope
+## Team
 
-Implemented:
-
-- page 0 user/update firmware slot
-- persistent fallback firmware slot at `0x00030000`
-- BIM/OAD-compatible image headers
-- linker-script based slot placement
-- generated `.hex` / `.bin` upload files
-- manifest with SHA256, slot, version, and role metadata
-- layout verification script
-- broken IMGID scenario for fallback testing
-
-Out of scope:
-
-- rewriting TI BIM
-- implementing a new bootloader
-- production secure OAD signing
-- automatic CRC/signature packaging with TI OAD Image Tool
-
-## Academic Context
-
-This project was originally developed as part of a BIL304 operating systems
-course assignment. It has been structured as a reusable reference project for
-CC1352R firmware layout, fallback testing, and BIM/OAD experiments.
+| Name | LinkedIn |
+| --- | --- |
+| Haris Elhalefi | [elharis-halef](https://www.linkedin.com/in/elharis-halef/) |
+| Yasin Engin | [yasin-engin](https://www.linkedin.com/in/yasin-engin/?locale=tr) |
