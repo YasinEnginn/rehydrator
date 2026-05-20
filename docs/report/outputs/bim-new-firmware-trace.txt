@@ -1,0 +1,30 @@
+[BIM] boot
+[BIM] scan page=0x00 type=0x07 addr=0x00000000
+[BIM] header page=0x00 imgID='CC13x2R1' hex=43 43 31 33 78 32 52 31 type=0x07 bim=0x03 meta=0x01 crcStat=0xFF len=0xFFFFFFFF entry=0x00000100
+[BIM] jump page=0x00 entry=0x00000100
+[INFO: Main      ] Starting Contiki-NG-release/v5.1-164-gf15d82e66
+[DBG : Main      ] TARGET=simplelink, BOARD=sensortag/cc1352r1
+[INFO: Main      ] - Routing: RPL Lite
+[INFO: Main      ] - Net: sicslowpan
+[INFO: Main      ] - MAC: CSMA
+[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+[INFO: Main      ] - 802.15.4 Default channel: 26
+[INFO: Main      ] Node ID: 13612
+[INFO: Main      ] Link-layer address: 0012.4b00.1cbc.352c
+[INFO: Main      ] Tentative link-local IPv6 address: fe80::212:4b00:1cbc:352c
+[DBG : CC13xx/CC26xx] With DriverLib v0.54539
+[DBG : CC13xx/CC26xx] IEEE 802.15.4: Yes, Sub-1 GHz: Yes, BLE: Yes
+[INFO: CC13xx/CC26xx] Operating frequency on Sub-1 GHz
+[INFO: CC13xx/CC26xx] RF: Channel 26
+[INFO: new-fw    ] [NEW-FW] update image is live, version=0x00020000
+[INFO: new-fw    ] [NEW-FW] BIM jumped to user entry 0x00000100 in slot 0x00000000
+[INFO: new-fw    ] [NEW-FW] heartbeat 1; upgraded firmware is running
+[INFO: new-fw    ] [NEW-FW] heartbeat 2; upgraded firmware is running
+[INFO: new-fw    ] [NEW-FW] heartbeat 3; upgraded firmware is running
+[INFO: new-fw    ] [NEW-FW] heartbeat 4; upgraded firmware is running
+[ERR : Stack     ] Check failed: 4294967295 vs. 4294965760
+[INFO: new-fw    ] [NEW-FW] heartbeat 5; upgraded firmware is running
+[INFO: new-fw    ] [NEW-FW] heartbeat 6; upgraded firmware is running
+[INFO: new-fw    ] [NEW-FW] heartbeat 7; upgraded firmware is running
+[INFO: new-fw    ] [NEW-FW] heartbeat 8; upgraded firmware is running
+[INFO: new-fw    ] [NEW-FW] heartbeat 9; upgraded firmware is running
