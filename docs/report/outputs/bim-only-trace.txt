@@ -1,0 +1,90 @@
+[BIM] boot
+[BIM] scan page=0x00 type=0x07 addr=0x00000000
+[BIM] reject page=0x00 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x01 type=0x00 addr=0x00002000
+[BIM] reject page=0x01 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x02 type=0x00 addr=0x00004000
+[BIM] reject page=0x02 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x03 type=0x00 addr=0x00006000
+[BIM] reject page=0x03 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x04 type=0x00 addr=0x00008000
+[BIM] reject page=0x04 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x05 type=0x00 addr=0x0000A000
+[BIM] reject page=0x05 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x06 type=0x00 addr=0x0000C000
+[BIM] reject page=0x06 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x07 type=0x00 addr=0x0000E000
+[BIM] reject page=0x07 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x08 type=0x00 addr=0x00010000
+[BIM] reject page=0x08 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x09 type=0x00 addr=0x00012000
+[BIM] reject page=0x09 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x0A type=0x00 addr=0x00014000
+[BIM] reject page=0x0A reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x0B type=0x00 addr=0x00016000
+[BIM] reject page=0x0B reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x0C type=0x00 addr=0x00018000
+[BIM] reject page=0x0C reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x0D type=0x00 addr=0x0001A000
+[BIM] reject page=0x0D reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x0E type=0x00 addr=0x0001C000
+[BIM] reject page=0x0E reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x0F type=0x00 addr=0x0001E000
+[BIM] reject page=0x0F reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x10 type=0x00 addr=0x00020000
+[BIM] reject page=0x10 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x11 type=0x00 addr=0x00022000
+[BIM] reject page=0x11 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x12 type=0x00 addr=0x00024000
+[BIM] reject page=0x12 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x13 type=0x00 addr=0x00026000
+[BIM] reject page=0x13 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x14 type=0x00 addr=0x00028000
+[BIM] reject page=0x14 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x15 type=0x00 addr=0x0002A000
+[BIM] reject page=0x15 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x16 type=0x00 addr=0x0002C000
+[BIM] reject page=0x16 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x17 type=0x00 addr=0x0002E000
+[BIM] reject page=0x17 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x18 type=0x00 addr=0x00030000
+[BIM] reject page=0x18 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x19 type=0x00 addr=0x00032000
+[BIM] reject page=0x19 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x1A type=0x00 addr=0x00034000
+[BIM] reject page=0x1A reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x1B type=0x00 addr=0x00036000
+[BIM] reject page=0x1B reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x1C type=0x00 addr=0x00038000
+[BIM] reject page=0x1C reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x1D type=0x00 addr=0x0003A000
+[BIM] reject page=0x1D reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x1E type=0x00 addr=0x0003C000
+[BIM] reject page=0x1E reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x1F type=0x00 addr=0x0003E000
+[BIM] reject page=0x1F reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x20 type=0x00 addr=0x00040000
+[BIM] reject page=0x20 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x21 type=0x00 addr=0x00042000
+[BIM] reject page=0x21 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x22 type=0x00 addr=0x00044000
+[BIM] reject page=0x22 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x23 type=0x00 addr=0x00046000
+[BIM] reject page=0x23 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x24 type=0x00 addr=0x00048000
+[BIM] reject page=0x24 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x25 type=0x00 addr=0x0004A000
+[BIM] reject page=0x25 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x26 type=0x00 addr=0x0004C000
+[BIM] reject page=0x26 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x27 type=0x00 addr=0x0004E000
+[BIM] reject page=0x27 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x28 type=0x00 addr=0x00050000
+[BIM] reject page=0x28 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x29 type=0x00 addr=0x00052000
+[BIM] reject page=0x29 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x2A type=0x00 addr=0x00054000
+[BIM] reject page=0x2A reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x2B type=0x00 addr=0x00056000
+[BIM] reject page=0x2B reason=IMGID got='.@. 1h..' hex=00 40 01 20 31 68 05 00
+[BIM] no valid image found

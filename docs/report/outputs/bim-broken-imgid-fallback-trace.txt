@@ -1,0 +1,91 @@
+[BIM] boot
+[BIM] scan page=0x00 type=0x07 addr=0x00000000
+[BIM] reject page=0x00 reason=IMGID got='BAD-IMG!' hex=42 41 44 2D 49 4D 47 21
+[BIM] scan page=0x01 type=0x00 addr=0x00002000
+[BIM] reject page=0x01 reason=IMGID got='8@....$h' hex=38 40 FF F7 DB BF 24 68
+[BIM] scan page=0x02 type=0x00 addr=0x00004000
+[BIM] reject page=0x02 reason=IMGID got='..IF. ..' hex=F0 8F 49 46 00 20 04 F0
+[BIM] scan page=0x03 type=0x00 addr=0x00006000
+[BIM] reject page=0x03 reason=IMGID got='...B@.B.' hex=17 19 8F 42 40 F3 42 82
+[BIM] scan page=0x04 type=0x00 addr=0x00008000
+[BIM] reject page=0x04 reason=IMGID got='.B......' hex=A8 42 06 D3 FF F7 B2 FE
+[BIM] scan page=0x05 type=0x00 addr=0x0000A000
+[BIM] reject page=0x05 reason=IMGID got='... ....' hex=A0 1E 00 20 F0 B4 B1 FA
+[BIM] scan page=0x06 type=0x00 addr=0x0000C000
+[BIM] reject page=0x06 reason=IMGID got='....tC. ' hex=A1 B7 00 00 74 43 00 20
+[BIM] scan page=0x07 type=0x00 addr=0x0000E000
+[BIM] reject page=0x07 reason=IMGID got='.G+h... ' hex=B0 47 2B 68 B4 F8 A4 20
+[BIM] scan page=0x08 type=0x00 addr=0x00010000
+[BIM] reject page=0x08 reason=IMGID got='.(..O..0' hex=05 28 88 BF 4F F0 FF 30
+[BIM] scan page=0x09 type=0x00 addr=0x00012000
+[BIM] reject page=0x09 reason=IMGID got='........' hex=00 00 00 00 00 00 00 00
+[BIM] scan page=0x0A type=0x00 addr=0x00014000
+[BIM] reject page=0x0A reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x0B type=0x00 addr=0x00016000
+[BIM] reject page=0x0B reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x0C type=0x00 addr=0x00018000
+[BIM] reject page=0x0C reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x0D type=0x00 addr=0x0001A000
+[BIM] reject page=0x0D reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x0E type=0x00 addr=0x0001C000
+[BIM] reject page=0x0E reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x0F type=0x00 addr=0x0001E000
+[BIM] reject page=0x0F reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x10 type=0x00 addr=0x00020000
+[BIM] reject page=0x10 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x11 type=0x00 addr=0x00022000
+[BIM] reject page=0x11 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x12 type=0x00 addr=0x00024000
+[BIM] reject page=0x12 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x13 type=0x00 addr=0x00026000
+[BIM] reject page=0x13 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x14 type=0x00 addr=0x00028000
+[BIM] reject page=0x14 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x15 type=0x00 addr=0x0002A000
+[BIM] reject page=0x15 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x16 type=0x00 addr=0x0002C000
+[BIM] reject page=0x16 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x17 type=0x00 addr=0x0002E000
+[BIM] reject page=0x17 reason=IMGID got='........' hex=FF FF FF FF FF FF FF FF
+[BIM] scan page=0x18 type=0x00 addr=0x00030000
+[BIM] header page=0x18 imgID='CC13x2R1' hex=43 43 31 33 78 32 52 31 type=0x00 bim=0x03 meta=0x01 crcStat=0xFF len=0xFFFFFFFF entry=0x00030100
+[BIM] jump page=0x18 entry=0x00030100
+[INFO: Main      ] Starting Contiki-NG-release/v5.1-164-gf15d82e66
+[DBG : Main      ] TARGET=simplelink, BOARD=sensortag/cc1352r1
+[INFO: Main      ] - Routing: RPL Lite
+[INFO: Main      ] - Net: sicslowpan
+[INFO: Main      ] - MAC: CSMA
+[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+[INFO: Main      ] - 802.15.4 Default channel: 26
+[INFO: Main      ] Node ID: 13612
+[INFO: Main      ] Link-layer address: 0012.4b00.1cbc.352c
+[INFO: Main      ] Tentative link-local IPv6 address: fe80::212:4b00:1cbc:352c
+[DBG : CC13xx/CC26xx] With DriverLib v0.54539
+[DBG : CC13xx/CC26xx] IEEE 802.15.4: Yes, Sub-1 GHz: Yes, BLE: Yes
+[INFO: CC13xx/CC26xx] Operating frequency on Sub-1 GHz
+[INFO: CC13xx/CC26xx] RF: Channel 26
+[INFO: persist-fw] [OLD-FW] fallback image awake, version=0x00010000
+[INFO: persist-fw] [OLD-FW] BIM picked the backup slot; safe boot is OK
+[INFO: persist-fw] user OAD slot: 0x00000000-0x0002ffff entry=0x00000100
+[INFO: persist-fw] persistent fallback slot: 0x00030000-0x00051fff entry=0x00030100
+[INFO: persist-fw] metadata: 0x00052000-0x00053fff, recovery: 0x00054000-0x00055fff
+[INFO: persist-fw] BIM/CCFG: 0x00056000-0x00057fff
+[INFO: persist-fw] [OLD-FW] green LED requested, serial log is the source of truth
+[INFO: persist-fw] [OLD-FW] heartbeat 1; waiting in fallback mode
+[INFO: persist-fw] [OLD-FW] heartbeat 2; waiting in fallback mode
+[INFO: persist-fw] [OLD-FW] heartbeat 3; waiting in fallback mode
+[INFO: persist-fw] [OLD-FW] heartbeat 4; waiting in fallback mode
+[INFO: persist-fw] [OLD-FW] heartbeat 5; waiting in fallback mode
+[INFO: persist-fw] [OLD-FW] heartbeat 6; waiting in fallback mode
+[INFO: persist-fw] [OLD-FW] heartbeat 7; waiting in fallback mode
+[INFO: persist-fw] [OLD-FW] heartbeat 8; waiting in fallback mode
+[INFO: persist-fw] [OLD-FW] heartbeat 9; waiting in fallback mode
+[ERR : Stack     ] Check failed: 4294967295 vs. 4294965760
+[INFO: persist-fw] [OLD-FW] heartbeat 10; waiting in fallback mode
+[INFO: persist-fw] [OLD-FW] heartbeat 11; waiting in fallback mode
+[INFO: persist-fw] [OLD-FW] heartbeat 12; waiting in fallback mode
+[INFO: persist-fw] [OLD-FW] heartbeat 13; waiting in fallback mode
+[INFO: persist-fw] [OLD-FW] heartbeat 14; waiting in fallback mode
+[INFO: persist-fw] [OLD-FW] heartbeat 15; waiting in fallback mode
+[INFO: persist-fw] [OLD-FW] heartbeat 16; waiting in fallback mode
+[INFO: persist-fw] [OLD-FW] heartbeat 17; waiting in fallback mode

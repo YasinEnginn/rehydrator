@@ -67,6 +67,127 @@ BIM'in `BAD-IMG!` header'lı imaja hiç atlamaması gerekir. Trace BIM sadece
 gözlem için kullanılmalıdır. Sector 43, CCFG alanını da içerdiği için sadece BIM
 güncelleneceği zaman silinmelidir.
 
+## Sadece BIM Programlanmışken
+
+Yalnızca `bim/bim_onchip-trace.hex` yazılıp user ve persistent firmware slotları
+boş bırakılırsa BIM çalışır, fakat geçerli OAD imajı bulamaz. Bu deney,
+BIM'in gerçekten flash page başlangıçlarını taradığını ve her adayda IMGID
+kontrolü yaptığını gösterir.
+
+Örnek log dosyası:
+
+```text
+docs/report/outputs/bim-only-trace.txt
+```
+
+Özet kesit:
+
+```text
+[BIM] boot
+[BIM] scan page=0x00 type=0x07 addr=0x00000000
+[BIM] reject page=0x00 reason=IMGID hex=FF FF FF FF FF FF FF FF
+...
+[BIM] scan page=0x18 type=0x00 addr=0x00030000
+[BIM] reject page=0x18 reason=IMGID hex=FF FF FF FF FF FF FF FF
+...
+[BIM] scan page=0x2B type=0x00 addr=0x00056000
+[BIM] reject page=0x2B reason=IMGID hex=00 40 01 20 31 68 05 00
+[BIM] no valid image found
+```
+
+`FF FF FF FF FF FF FF FF`, ilgili flash page'inin silinmiş ve boş olduğunu
+gösterir. `0x00056000` adresindeki son denemede ise BIM kendi vector table
+baytlarını OAD header gibi okur; bu veri `CC13x2R1` IMGID değeriyle eşleşmediği
+için reddedilir. Sonuç olarak BIM sağlamdır, fakat çalıştırılabilecek firmware
+imajı yoktur.
+
+## User Slot Boşken Fallback
+
+`bim/bim_onchip-trace.hex` ve `old-firmware.hex` yazılı, user slotu boş ise BIM
+önce page `0x00 - 0x17` aralığında boş user alanlarını reddeder. Page `0x18`
+(`0x00030000`) adresinde persistent fallback header'ını bulunca `imgID`,
+`imgType` ve entry alanlarını geçerli görür ve `0x00030100` adresine atlar.
+
+Örnek log dosyası:
+
+```text
+docs/report/outputs/bim-old-fallback-trace.txt
+```
+
+Özet kesit:
+
+```text
+[BIM] scan page=0x00 type=0x07 addr=0x00000000
+[BIM] reject page=0x00 reason=IMGID hex=FF FF FF FF FF FF FF FF
+...
+[BIM] scan page=0x18 type=0x00 addr=0x00030000
+[BIM] header page=0x18 imgID='CC13x2R1' type=0x00 entry=0x00030100
+[BIM] jump page=0x18 entry=0x00030100
+[INFO: persist-fw] [OLD-FW] fallback image awake, version=0x00010000
+[INFO: persist-fw] [OLD-FW] heartbeat 1; waiting in fallback mode
+```
+
+Bu çıktı, user/update slotu boşken cihazın bozulmadığını ve BIM'in persistent
+fallback imajına güvenli şekilde geçebildiğini gösterir. Periyodik
+`[ERR : Stack] Check failed` satırı Contiki stack-check çıktısıdır; heartbeat
+logları devam ettiği için fallback firmware çalışmaya devam etmektedir.
+
+## Geçerli User Firmware Seçimi
+
+`new-firmware.hex` page `0x00` adresine yazıldığında BIM ilk adayda geçerli
+`CC13x2R1` IMGID ve `APPSTACKLIB` (`type=0x07`) header'ını bulur. Bu durumda
+persistent fallback slotunu taramadan doğrudan user entry adresi olan
+`0x00000100` adresine atlar.
+
+Örnek log dosyası:
+
+```text
+docs/report/outputs/bim-new-firmware-trace.txt
+```
+
+Özet kesit:
+
+```text
+[BIM] scan page=0x00 type=0x07 addr=0x00000000
+[BIM] header page=0x00 imgID='CC13x2R1' type=0x07 entry=0x00000100
+[BIM] jump page=0x00 entry=0x00000100
+[INFO: new-fw    ] [NEW-FW] update image is live, version=0x00020000
+[INFO: new-fw    ] [NEW-FW] heartbeat 1; upgraded firmware is running
+```
+
+Bu çıktı, update imajı geçerliyse BIM'in önceliği user slotuna verdiğini ve yeni
+firmware'in gerçekten çalıştığını gösterir.
+
+## Bozuk IMGID ile Fallback
+
+`new-firmware-broken.hex` user slotuna yazıldığında page `0x00` üzerinde OAD
+header vardır, fakat `imgID` alanı kasıtlı olarak `BAD-IMG!` yapılmıştır. BIM bu
+imajı reddeder, user slot içindeki diğer page başlangıçlarını da OAD header
+olmadığı için geçersiz sayar ve sonunda page `0x18` adresindeki
+`old-firmware` fallback imajına atlar.
+
+Örnek log dosyası:
+
+```text
+docs/report/outputs/bim-broken-imgid-fallback-trace.txt
+```
+
+Özet kesit:
+
+```text
+[BIM] scan page=0x00 type=0x07 addr=0x00000000
+[BIM] reject page=0x00 reason=IMGID got='BAD-IMG!' hex=42 41 44 2D 49 4D 47 21
+...
+[BIM] scan page=0x18 type=0x00 addr=0x00030000
+[BIM] header page=0x18 imgID='CC13x2R1' type=0x00 entry=0x00030100
+[BIM] jump page=0x18 entry=0x00030100
+[INFO: persist-fw] [OLD-FW] fallback image awake, version=0x00010000
+```
+
+Bu çıktı, bozuk update imajının uygulama koduna hiç geçmeden BIM seviyesinde
+reddedildiğini ve sistemin güvenli fallback imajıyla çalışmaya devam ettiğini
+gösterir.
+
 ## Gereksiz Build Çıktıları
 
 Derleme sırasında oluşan `Application/*.o`, `Application/*.d`, `SPI/*.o`,
