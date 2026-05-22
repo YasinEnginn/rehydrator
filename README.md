@@ -35,17 +35,35 @@
 
 ## Overview
 
-This repository demonstrates how to place multiple firmware images in the same
-CC1352R flash memory while keeping a persistent fallback image available.
+This repository demonstrates how to place two executable firmware slots in the
+same CC1352R flash memory while keeping a persistent fallback image available.
 
 | Image | Flash region | Purpose |
 | --- | ---: | --- |
 | `old-firmware` | `0x00030000` | Persistent fallback firmware |
 | `new-firmware` | `0x00000000` | Valid user/update firmware |
-| `new-firmware-broken` | `0x00000000` | Invalid IMGID image for fallback testing |
+| `new-firmware-broken` | `0x00000000` | Invalid IMGID test image written over the user/update slot |
 
 After reset, TI BIM first checks the user image at page 0. If it is valid,
 `new-firmware` runs. If it is invalid, BIM falls back to `old-firmware`.
+
+## Scope Limitation
+
+Rehydrator is intentionally limited to the two-image on-chip BIM model provided
+by TI: one user/update image and one persistent fallback image. It does not
+implement a production-style multi-image rollback manager with shared NVM state,
+boot-attempt counters, health confirmation, or automatic promotion/demotion of
+more than two firmware images.
+
+`new-firmware-broken` is therefore not a third bootable slot. It is only a test
+artifact that is flashed into the same `0x00000000` user/update region to prove
+that BIM rejects an invalid image and returns to `old-firmware`.
+
+If a third firmware image is added to flash without extending BIM or adding a
+separate recovery/activation layer, the current boot flow will not know how to
+select it, track its history, or fall back through the previous two images. In
+that case the extra image is just stored data from BIM's point of view, not an
+active participant in the fallback mechanism.
 
 ## Setup
 
