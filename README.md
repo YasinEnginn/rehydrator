@@ -247,4 +247,3 @@ SimpleLink SDK/BIM source.
 | Name | LinkedIn |
 | --- | --- |
 | Haris Elhalefi | [elharis-halef](https://www.linkedin.com/in/elharis-halef/) |
-| Yasin Engin | [yasin-engin](https://www.linkedin.com/in/yasin-engin/?locale=tr) |
